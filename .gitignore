@@ -1,0 +1,15 @@
+*.pyc
+__pycache__
+.~*
+*.BIN
+*.bin
+*.elf
+*.d
+*.iso
+*.cdi
+*.o
+*.out
+*.gch
+*.blend1
+*.scramble
+*.FCStd1
