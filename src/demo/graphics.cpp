@@ -89,18 +89,16 @@ namespace graphics {
     }
   }
 
+  demo::ballistics b;
+
   void draw()
   {
-    global_polygon_intensity(writer, {1.0, 0.0, 0.0});
-
-    quad_type_2(writer,
-                {10, 10, 1},
-                {90, 10, 1},
-                {90, 90, 1},
-                {10, 90, 1},
-                1.0);
-
     draw_grid(writer, view_trans);
+    draw_axis(writer, view_trans);
+
+    //draw_cube(writer, view_trans * scale(0.1f), {1, 1, 0});
+
+    b.draw(writer, view_trans * scale(0.05f));
 
     writer.append<ta_global_parameter::end_of_list>() =
       ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
@@ -110,6 +108,8 @@ namespace graphics {
   {
     core_init();
     framebuffer::scaler_init();
+
+    b.init();
 
     // read
     while (spg_status::vsync(holly.SPG_STATUS));
@@ -148,18 +148,19 @@ namespace graphics {
                            texture_memory_alloc.region_array.start,
                            texture_memory_alloc.object_list.start);
 
-    vec3 t = {framebuffer::framebuffer.px_width / 2.f, framebuffer::framebuffer.px_height / 2.f, 0};
+    //vec3 t = {framebuffer::framebuffer.px_width / 2.f, framebuffer::framebuffer.px_height / 2.f, 0};
     float s = framebuffer::framebuffer.px_height / 3.f;
 
     view_trans
-      = translate(t)
-      * scale(vec3(s, s, 1))
+      = scale(vec3(s, s, 1))
       * translate(vec3(0, 0, 10))
       * scale(vec3(-1, -1, 1));
   }
 
   void view_transform()
   {
+    static int last_a[4] = {};
+
     for (int port_ix = 0; port_ix < 4; port_ix++) {
       auto& port = input::state.port[port_ix];
       if ((port.function_type & function_type::controller) != 0 && port.host_response_data_transfer_ft0 != nullptr) {
@@ -173,14 +174,23 @@ namespace graphics {
         float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
         float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
 
+        bool a = ft0::data_transfer::digital_button::a(data.digital_button) == 0;
+        if (last_a[port_ix] == 0 && a) {
+          b.fire();
+        }
+        last_a[port_ix] = a;
+
         view_trans = view_trans * rotate_x(dx) * rotate_y(dy);
       }
     }
   }
 
+  static int tick = 0;
+
   void step()
   {
     view_transform();
+    b.update();
 
     writer.offset = 0;
     draw();

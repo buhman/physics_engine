@@ -1,12 +1,20 @@
 #include "physics/particle.hpp"
 
 #include "demo/ballistics.hpp"
+#include "math/transform.hpp"
+#include "demo/graphics_primitive.hpp"
 
 namespace demo {
 
+  void ballistics::projectile::draw(ta_parameter_writer& writer, const mat4x4& trans)
+  {
+    const vec3 color(1.0, 1.0, 1.0);
+    draw_cube(writer, trans * translate(particle.position) * scale(1.f), color);
+  }
+
   void ballistics::init()
   {
-    current_projectile_type = projectile_type::PISTOL;
+    current_projectile_type = projectile_type::ARTILLERY;
 
     for (int i = 0; i < max_projectiles; i++) {
       projectiles[i].type = projectile_type::NONE;
@@ -60,6 +68,7 @@ namespace demo {
     //projectile->start_time = FIXME;
     projectile->type = current_projectile_type;
     //projectile->particle.clear_accumulator(); FIXME
+    projectile->particle.force_accum = vec3(0, 0, 0);
   }
 
   void ballistics::update()
@@ -72,10 +81,22 @@ namespace demo {
         continue;
 
       projectile->particle.integrate(duration);
+
+      if (projectile->particle.position.z > 200.0f ||
+          projectile->particle.position.y < 0.0f) {
+        projectile->type = projectile_type::NONE;
+      }
     }
   }
 
-  void ballistics::draw()
+  void ballistics::draw(ta_parameter_writer& writer, const mat4x4& trans)
   {
+    for (int i = 0; i < max_projectiles; i++) {
+      projectile * projectile = &projectiles[i];
+      if (projectile->type == projectile_type::NONE)
+        continue;
+
+      projectile->draw(writer, trans);
+    }
   }
 }

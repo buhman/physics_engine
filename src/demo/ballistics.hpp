@@ -21,9 +21,7 @@ namespace demo {
       projectile_type type;
       uint32_t start_time;
 
-      void draw()
-      {
-      }
+      void draw(ta_parameter_writer& writer, const mat4x4& trans);
     };
 
     constexpr static int max_projectiles = 32;
@@ -33,6 +31,6 @@ namespace demo {
     void init() override;
     void fire() override;
     void update() override;
-    void draw() override;
+    void draw(ta_parameter_writer& writer, const mat4x4& trans) override;
   };
 };
