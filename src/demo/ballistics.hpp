@@ -1,0 +1,38 @@
+#pragma once
+
+#include <stdint.h>
+#include "demo/scene.hpp"
+#include "physics/particle.hpp"
+
+namespace demo {
+  struct ballistics : scene {
+
+    enum struct projectile_type {
+      NONE,
+      PISTOL,
+      ARTILLERY,
+      FIREBALL,
+      LASER
+    };
+
+    struct projectile
+    {
+      physics::particle particle;
+      projectile_type type;
+      uint32_t start_time;
+
+      void draw()
+      {
+      }
+    };
+
+    constexpr static int max_projectiles = 32;
+    projectile projectiles[max_projectiles];
+    projectile_type current_projectile_type;
+
+    void init() override;
+    void fire() override;
+    void update() override;
+    void draw() override;
+  };
+};

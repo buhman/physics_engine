@@ -10,7 +10,9 @@ DEMO_OBJ = \
 	$(LIB)/printf/printf.o \
 	$(LIB)/printf/unparse.o \
 	$(LIB)/printf/parse.o \
-	src/demo/demo.o
+	src/demo/demo.o \
+	src/demo/graphics.o \
+	src/demo/input.o
 
 demo.elf: LDSCRIPT = $(LIB)/main.lds
 demo.elf: $(START_OBJ) $(DEMO_OBJ) $(LIBGCC)

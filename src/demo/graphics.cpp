@@ -1,1 +1,206 @@
+#include <bit>
 
+#include "systembus.hpp"
+#include "systembus_bits.hpp"
+
+#include "holly/holly.hpp"
+#include "holly/ta_bits.hpp"
+#include "holly/region_array.hpp"
+#include "holly/background.hpp"
+#include "holly/core_bits.hpp"
+#include "holly/core.hpp"
+#include "holly/framebuffer.hpp"
+#include "holly/texture_memory_alloc9.hpp"
+#include "holly/ta_fifo_texture_memory_transfer.hpp"
+#include "holly/ta_fifo_polygon_converter.hpp"
+
+#include "ta_parameter_presets.hpp"
+
+#include "math/transform.hpp"
+
+#include "demo/graphics_primitive.hpp"
+#include "demo/graphics.hpp"
+#include "demo/ballistics.hpp"
+#include "demo/input.hpp"
+
+#include "maple/maple_bus_bits.hpp"
+
+namespace graphics {
+
+  static uint8_t op_buf[1024 * 1024] __attribute__((aligned(32)));
+  static ta_parameter_writer writer(op_buf, (sizeof (op_buf)));
+
+  static volatile int ta_in_use = 0;
+  static volatile int core_in_use = 0;
+  static volatile int next_frame = 0;
+  static volatile int framebuffer_ix = 0;
+  static volatile int next_frame_ix = 0;
+
+  constexpr uint32_t ta_alloc
+      = ta_alloc_ctrl::pt_opb::no_list
+      | ta_alloc_ctrl::tm_opb::no_list
+      | ta_alloc_ctrl::t_opb::no_list
+      | ta_alloc_ctrl::om_opb::no_list
+      | ta_alloc_ctrl::o_opb::_32x4byte;
+
+  const opb_size opb_size = {
+    .opaque = 32 * 4,
+    .opaque_modifier = 0,
+    .translucent = 0,
+    .translucent_modifier = 0,
+    .punch_through = 0
+  };
+
+  mat4x4 view_trans;
+
+  void interrupt(uint32_t istnrm)
+  {
+    if (istnrm & istnrm::v_blank_in) {
+      system.ISTNRM = istnrm::v_blank_in;
+
+      next_frame = 1;
+      holly.FB_R_SOF1 = texture_memory_alloc.framebuffer[next_frame_ix].start;
+      holly.FB_R_SOF2 = texture_memory_alloc.framebuffer[next_frame_ix].start;
+    }
+
+    if (istnrm & istnrm::end_of_render_tsp) {
+      system.ISTNRM = istnrm::end_of_render_tsp
+        | istnrm::end_of_render_isp
+        | istnrm::end_of_render_video;
+
+      next_frame_ix = framebuffer_ix;
+      framebuffer_ix += 1;
+      if (framebuffer_ix >= 3) framebuffer_ix = 0;
+
+      core_in_use = 0;
+    }
+
+    if (istnrm & istnrm::end_of_transferring_opaque_list) {
+      system.ISTNRM = istnrm::end_of_transferring_opaque_list;
+
+      core_in_use = 1;
+      core_start_render2(texture_memory_alloc.region_array.start,
+                         texture_memory_alloc.isp_tsp_parameters.start,
+                         texture_memory_alloc.background[0].start,
+                         texture_memory_alloc.framebuffer[framebuffer_ix].start,
+                         framebuffer::framebuffer.px_width);
+
+      ta_in_use = 0;
+    }
+  }
+
+  void draw()
+  {
+    global_polygon_intensity(writer, {1.0, 0.0, 0.0});
+
+    quad_type_2(writer,
+                {10, 10, 1},
+                {90, 10, 1},
+                {90, 90, 1},
+                {10, 90, 1},
+                1.0);
+
+    draw_grid(writer, view_trans);
+
+    writer.append<ta_global_parameter::end_of_list>() =
+      ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
+  }
+
+  void init()
+  {
+    core_init();
+    framebuffer::scaler_init();
+
+    // read
+    while (spg_status::vsync(holly.SPG_STATUS));
+    while (!spg_status::vsync(holly.SPG_STATUS));
+
+    system.LMMODE0 = 1; // 32-bit address space
+    system.LMMODE1 = 1; // 32-bit address space
+
+    int length = texture_memory_alloc.framebuffer[2].start;
+    ta_fifo_texture_memory_transfer::zeroize(&ta_fifo_texture_memory[0 / 4],
+                                             length,
+                                             0x00c0bebc);
+    ta_fifo_texture_memory_transfer::zeroize(&ta_fifo_texture_memory[length / 4],
+                                             720 * 480 * 2,
+                                             0xc5f7c5f7);
+
+    framebuffer::spg_set_mode_640x480_vga();
+    framebuffer::init(640, 480,
+                      texture_memory_alloc.framebuffer[0].start);
+    core_param_init(texture_memory_alloc.region_array.start,
+                    texture_memory_alloc.isp_tsp_parameters.start,
+                    texture_memory_alloc.background[0].start,
+                    framebuffer::framebuffer.px_width);
+
+    holly.SOFTRESET = softreset::pipeline_soft_reset
+                    | softreset::ta_soft_reset;
+    holly.SOFTRESET = 0;
+
+    background_parameter2(texture_memory_alloc.background[0].start,
+                          0x110012);
+
+    region_array_multipass(framebuffer::framebuffer.tile_width(),
+                           framebuffer::framebuffer.tile_height(),
+                           &opb_size,
+                           1,
+                           texture_memory_alloc.region_array.start,
+                           texture_memory_alloc.object_list.start);
+
+    vec3 t = {framebuffer::framebuffer.px_width / 2.f, framebuffer::framebuffer.px_height / 2.f, 0};
+    float s = framebuffer::framebuffer.px_height / 3.f;
+
+    view_trans
+      = translate(t)
+      * scale(vec3(s, s, 1))
+      * translate(vec3(0, 0, 10))
+      * scale(vec3(-1, -1, 1));
+  }
+
+  void view_transform()
+  {
+    for (int port_ix = 0; port_ix < 4; port_ix++) {
+      auto& port = input::state.port[port_ix];
+      if ((port.function_type & function_type::controller) != 0 && port.host_response_data_transfer_ft0 != nullptr) {
+        auto& bus_data = port.host_response_data_transfer_ft0->bus_data;
+        auto& data_fields = bus_data.data_fields;
+        if ((std::byteswap(data_fields.function_type) & function_type::controller) == 0)
+          continue;
+
+        auto& data = data_fields.data;
+
+        float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
+        float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
+
+        view_trans = view_trans * rotate_x(dx) * rotate_y(dy);
+      }
+    }
+  }
+
+  void step()
+  {
+    view_transform();
+
+    writer.offset = 0;
+    draw();
+
+    while (ta_in_use);
+    while (core_in_use);
+    ta_in_use = 1;
+    ta_polygon_converter_init2(texture_memory_alloc.isp_tsp_parameters.start,
+                               texture_memory_alloc.isp_tsp_parameters.end,
+                               texture_memory_alloc.object_list.start,
+                               texture_memory_alloc.object_list.end,
+                               opb_size.total(),
+                               ta_alloc,
+                               framebuffer::framebuffer.tile_width(),
+                               framebuffer::framebuffer.tile_height());
+
+    ta_polygon_converter_writeback(writer.buf, writer.offset);
+    ta_polygon_converter_transfer(writer.buf, writer.offset);
+
+    while (next_frame == 0);
+    next_frame = 0;
+  }
+}

@@ -1,46 +1,26 @@
 #include "physics/particle.hpp"
 
-namespace demo::ballistic {
+#include "demo/ballistics.hpp"
 
-  enum struct projectile_type {
-    NONE,
-    PISTOL,
-    ARTILLERY,
-    FIREBALL,
-    LASER
-  };
+namespace demo {
 
-  struct projectile
+  void ballistics::init()
   {
-    physics::particle particle;
-    projectile_type type;
-    uint32_t start_time;
-
-    void draw()
-    {
-    }
-  };
-
-  constexpr int max_projectiles = 32;
-  projectile projectiles[max_projectiles];
-  projectile_type current_projectile_type;
-
-  void init()
-  {
-    current_projectile_type = PISTOL;
+    current_projectile_type = projectile_type::PISTOL;
 
     for (int i = 0; i < max_projectiles; i++) {
       projectiles[i].type = projectile_type::NONE;
     }
   }
 
-  void fire()
+  void ballistics::fire()
   {
     projectile * projectile;
 
-    for (int i = 0; i < max_projectiles; i++) {
+    int i;
+    for (i = 0; i < max_projectiles; i++) {
       projectile = &projectiles[i];
-      if (projectile->type == UNUSED)
+      if (projectile->type == projectile_type::NONE)
         break;
     }
 
@@ -72,6 +52,8 @@ namespace demo::ballistic {
       projectile->particle.acceleration = vec3(0.0f, 0.0f, 0.0f);
       projectile->particle.damping = 0.99f;
       break;
+    default:
+      break;
     }
 
     projectile->particle.position = vec3(0.0f, 1.5f, 0.0f);
@@ -80,20 +62,20 @@ namespace demo::ballistic {
     //projectile->particle.clear_accumulator(); FIXME
   }
 
-  void update()
+  void ballistics::update()
   {
     float duration = 1.0f / 60.0f;
 
     for (int i = 0; i < max_projectiles; i++) {
       projectile * projectile = &projectiles[i];
-      if (projectile->type == projectile_type::UNUSED)
+      if (projectile->type == projectile_type::NONE)
         continue;
 
-      projectile->integrate(duration);
+      projectile->particle.integrate(duration);
     }
   }
 
-  void draw()
+  void ballistics::draw()
   {
   }
 }
