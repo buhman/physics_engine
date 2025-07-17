@@ -95,14 +95,12 @@ namespace graphics {
   void draw()
   {
     font::ter_u12n.global(writer);
-    font::ter_u12n.draw_glyph(writer, vec3(10, 10, 10), 'a', 0xffffffff);
-    font::ter_u12n.draw_float(writer, vec3(10, 22, 10), 1.234, 0xffffffff, 7);
-    font::ter_u12n.draw_float(writer, vec3(10, 34, 10), -50.234, 0xffffffff, 7);
+    //font::ter_u12n.draw_mat4(writer, vec3(10, 22, 10), view_trans, 0xffffffff, 12);
 
     writer.append<ta_global_parameter::end_of_list>() =
       ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
 
-    draw_axis(writer, view_trans);
+    draw_axis(writer, view_trans * scale(0.5f));
 
     b.draw(writer, view_trans * scale(0.05f));
 
@@ -133,6 +131,8 @@ namespace graphics {
                                              0xc5f7c5f7);
 
     framebuffer::spg_set_mode_640x480_vga();
+    //framebuffer::spg_set_mode_720x480_vga();
+    //framebuffer::init(720, 480,
     framebuffer::init(640, 480,
                       texture_memory_alloc.framebuffer[0].start);
     core_param_init(texture_memory_alloc.region_array.start,
@@ -160,7 +160,10 @@ namespace graphics {
     view_trans
       = scale(vec3(s, s, 1))
       * translate(vec3(0, 0, 10))
+      * rotate_x(pi / 4)
+      * rotate_y(pi / 4)
       * scale(vec3(-1, -1, 1));
+    view_trans = view_trans * translate(vec3(0, 0, -0.9));
   }
 
   void view_transform()
@@ -186,7 +189,7 @@ namespace graphics {
         }
         last_a[port_ix] = a;
 
-        view_trans = view_trans * rotate_x(dx) * rotate_y(dy);
+        //view_trans = view_trans * rotate_x(dx) * rotate_y(dy);
       }
     }
   }

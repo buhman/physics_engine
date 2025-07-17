@@ -90,11 +90,11 @@ namespace font {
     return offset;
   }
 
-  void face::draw_float(ta_parameter_writer& writer,
-                        const vec3& p,
-                        float num,
-                        uint32_t base_color,
-                        int length) const
+  int face::draw_float(ta_parameter_writer& writer,
+                       const vec3& p,
+                       float num,
+                       uint32_t base_color,
+                       int length) const
   {
     char s[20];
     int offset = format_float(s, num);
@@ -104,6 +104,28 @@ namespace font {
       x += hori_advance * (length - offset);
     }
     draw_string(writer, {x, p.y, p.z}, s, base_color);
+    return length >= offset ? length : offset;
+  }
+
+  void face::draw_mat4(ta_parameter_writer& writer,
+                       const vec3& p,
+                       const mat4x4& mat,
+                       uint32_t base_color,
+                       int value_length) const
+  {
+    int len;
+    vec3 pos = p;
+    for (int row = 0; row < 4; row++) {
+      len = draw_float(writer, pos, mat[row][0], base_color, value_length);
+      pos.x += hori_advance * len;
+      len = draw_float(writer, pos, mat[row][1], base_color, value_length);
+      pos.x += hori_advance * len;
+      len = draw_float(writer, pos, mat[row][2], base_color, value_length);
+      pos.x += hori_advance * len;
+      len = draw_float(writer, pos, mat[row][3], base_color, value_length);
+      pos.x = p.x;
+      pos.y += height;
+    }
   }
 
   const face ter_u12n = {

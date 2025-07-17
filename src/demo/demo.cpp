@@ -61,7 +61,6 @@ void main()
   input::init();
   graphics::init();
   texture::init();
-  printf("texture init\n");
 
   interrupt_init();
   system.IML6NRM = istnrm::end_of_render_tsp

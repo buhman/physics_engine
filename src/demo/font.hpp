@@ -37,11 +37,17 @@ namespace font {
       }
     }
 
-    void draw_float(ta_parameter_writer& writer,
-                    const vec3& p,
-                    float num,
-                    uint32_t base_color,
-                    int length = 0) const;
+    int draw_float(ta_parameter_writer& writer,
+                   const vec3& p,
+                   float num,
+                   uint32_t base_color,
+                   int length = 0) const;
+
+    void draw_mat4(ta_parameter_writer& writer,
+                   const vec3& p,
+                   const mat4x4& mat,
+                   uint32_t base_color,
+                   int value_length) const;
   };
 
   extern const face ter_u12n;
