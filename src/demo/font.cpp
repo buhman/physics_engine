@@ -4,6 +4,8 @@
 #include "demo/ta_parameter_presets.hpp"
 #include "demo/texture.hpp"
 
+#include "printf/unparse.h"
+
 namespace font {
 
   static inline vec2 transform_glyph_texture(const face& face, const vec2& t, int char_code)
@@ -68,6 +70,40 @@ namespace font {
                 cp, ct,
                 dp, dt,
                 base_color);
+  }
+
+  static inline int format_float(char * s, float num)
+  {
+    int offset = 0;
+    bool negative = num < 0;
+    if (negative) {
+      s[offset++] = '-';
+      num = -num;
+    }
+    int32_t whole = num;
+    offset += unparse_base10_unsigned(&s[offset], whole, 0, 0);
+    s[offset++] = '.';
+    int32_t fraction = (int32_t)((num - (float)whole) * 1000.0);
+    if (fraction < 0)
+      fraction = -fraction;
+    offset += unparse_base10_unsigned(&s[offset], fraction, 3, '0');
+    return offset;
+  }
+
+  void face::draw_float(ta_parameter_writer& writer,
+                        const vec3& p,
+                        float num,
+                        uint32_t base_color,
+                        int length) const
+  {
+    char s[20];
+    int offset = format_float(s, num);
+    s[offset] = 0;
+    float x = p.x;
+    if (offset < length) {
+      x += hori_advance * (length - offset);
+    }
+    draw_string(writer, {x, p.y, p.z}, s, base_color);
   }
 
   const face ter_u12n = {

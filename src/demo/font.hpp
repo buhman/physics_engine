@@ -22,6 +22,26 @@ namespace font {
                     const vec3& p,
                     int c,
                     uint32_t base_color) const;
+
+    inline void draw_string(ta_parameter_writer& writer,
+                            const vec3& p,
+                            const char * s,
+                            uint32_t base_color) const
+    {
+      const uint8_t * u8 = (const uint8_t *)s;
+      float x = p.x;
+      while (*u8) {
+        int c = *u8++;
+        draw_glyph(writer, {x, p.y, p.z}, c, base_color);
+        x += hori_advance;
+      }
+    }
+
+    void draw_float(ta_parameter_writer& writer,
+                    const vec3& p,
+                    float num,
+                    uint32_t base_color,
+                    int length = 0) const;
   };
 
   extern const face ter_u12n;

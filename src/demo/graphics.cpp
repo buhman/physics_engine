@@ -96,6 +96,8 @@ namespace graphics {
   {
     font::ter_u12n.global(writer);
     font::ter_u12n.draw_glyph(writer, vec3(10, 10, 10), 'a', 0xffffffff);
+    font::ter_u12n.draw_float(writer, vec3(10, 22, 10), 1.234, 0xffffffff, 7);
+    font::ter_u12n.draw_float(writer, vec3(10, 34, 10), -50.234, 0xffffffff, 7);
 
     writer.append<ta_global_parameter::end_of_list>() =
       ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
