@@ -17,12 +17,13 @@
 #include "math/float_types.hpp"
 #include "math/transform.hpp"
 
-#include "demo/ta_parameter_presets.hpp"
-#include "demo/graphics_primitive.hpp"
-#include "demo/graphics.hpp"
+#include "platform/ta_parameter_presets.hpp"
+#include "platform/graphics_primitive.hpp"
+#include "platform/graphics.hpp"
+#include "platform/input.hpp"
+#include "platform/font.hpp"
+
 #include "demo/ballistics.hpp"
-#include "demo/input.hpp"
-#include "demo/font.hpp"
 
 #include "maple/maple_bus_bits.hpp"
 

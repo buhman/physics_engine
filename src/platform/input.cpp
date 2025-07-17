@@ -10,7 +10,7 @@
 
 #include "sh7091/serial.hpp"
 
-#include "demo/input.hpp"
+#include "platform/input.hpp"
 
 namespace input {
 

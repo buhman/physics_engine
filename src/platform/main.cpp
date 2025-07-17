@@ -2,9 +2,9 @@
 #include "interrupt.hpp"
 //#include "aica/aica.hpp"
 
-#include "demo/graphics.hpp"
-#include "demo/input.hpp"
-#include "demo/texture.hpp"
+#include "platform/graphics.hpp"
+#include "platform/input.hpp"
+#include "platform/texture.hpp"
 #include "printf/printf.h"
 
 void vbr100()

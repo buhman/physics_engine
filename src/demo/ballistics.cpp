@@ -1,8 +1,11 @@
+#include "math/float_types.hpp"
+#include "math/transform.hpp"
+
+#include "platform/graphics_primitive.hpp"
+
 #include "physics/particle.hpp"
 
 #include "demo/ballistics.hpp"
-#include "math/transform.hpp"
-#include "demo/graphics_primitive.hpp"
 
 namespace demo {
 

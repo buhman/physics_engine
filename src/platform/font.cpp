@@ -1,8 +1,8 @@
 #include "holly/isp_tsp.hpp"
 
-#include "demo/font.hpp"
-#include "demo/ta_parameter_presets.hpp"
-#include "demo/texture.hpp"
+#include "platform/font.hpp"
+#include "platform/ta_parameter_presets.hpp"
+#include "platform/texture.hpp"
 
 #include "printf/unparse.h"
 

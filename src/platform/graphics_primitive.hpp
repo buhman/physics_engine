@@ -1,7 +1,7 @@
 #include "math/math.hpp"
 #include "holly/framebuffer.hpp"
 
-#include "demo/ta_parameter_presets.hpp"
+#include "platform/ta_parameter_presets.hpp"
 
 #define _fsrra(n) (1.0f / (sqrt<float>(n)))
 

@@ -13,12 +13,12 @@ DEMO_OBJ = \
 	$(LIB)/printf/printf.o \
 	$(LIB)/printf/unparse.o \
 	$(LIB)/printf/parse.o \
-	src/demo/demo.o \
-	src/demo/graphics.o \
-	src/demo/input.o \
+	src/platform/main.o \
+	src/platform/graphics.o \
+	src/platform/input.o \
+	src/platform/texture.o \
+	src/platform/font.o \
 	src/demo/ballistics.o \
-	src/demo/texture.o \
-	src/demo/font.o \
 	src/physics/particle.o \
 
 demo.elf: LDSCRIPT = $(LIB)/main.lds
