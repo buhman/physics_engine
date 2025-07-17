@@ -18,6 +18,9 @@ namespace physics {
 
     // drag
     velocity *= damping;
+
+    // clear forces
+    force_accum = vec3(0, 0, 0);
   }
 
 }
