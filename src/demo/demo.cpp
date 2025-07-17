@@ -4,6 +4,7 @@
 
 #include "demo/graphics.hpp"
 #include "demo/input.hpp"
+#include "demo/texture.hpp"
 #include "printf/printf.h"
 
 void vbr100()
@@ -59,6 +60,8 @@ void main()
 
   input::init();
   graphics::init();
+  texture::init();
+  printf("texture init\n");
 
   interrupt_init();
   system.IML6NRM = istnrm::end_of_render_tsp

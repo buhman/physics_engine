@@ -91,6 +91,8 @@ namespace demo {
 
   void ballistics::draw(ta_parameter_writer& writer, const mat4x4& trans)
   {
+    draw_grid(writer, trans * translate(vec3(0, 0, 50)) * scale(vec3(20, 10, 100)));
+
     for (int i = 0; i < max_projectiles; i++) {
       projectile * projectile = &projectiles[i];
       if (projectile->type == projectile_type::NONE)

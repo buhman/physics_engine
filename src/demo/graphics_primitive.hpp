@@ -1,6 +1,7 @@
-#include "ta_parameter_presets.hpp"
 #include "math/math.hpp"
 #include "holly/framebuffer.hpp"
+
+#include "demo/ta_parameter_presets.hpp"
 
 #define _fsrra(n) (1.0f / (sqrt<float>(n)))
 
@@ -47,7 +48,7 @@ static inline void draw_grid(ta_parameter_writer& writer,
   for (int i = 1; i < 10; i++) {
     float x = (float)i * 0.1f - 0.5f;
 
-    {
+    if (0) {
       vec3 p1 = screen_transform(trans * vec3(x, 0, 0.5));
       vec3 p2 = screen_transform(trans * vec3(x, 0, -0.5));
       draw_line(writer, p1, p2);

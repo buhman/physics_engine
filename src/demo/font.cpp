@@ -1,0 +1,84 @@
+#include "holly/isp_tsp.hpp"
+
+#include "demo/font.hpp"
+#include "demo/ta_parameter_presets.hpp"
+#include "demo/texture.hpp"
+
+namespace font {
+
+  static inline vec2 transform_glyph_texture(const face& face, const vec2& t, int char_code)
+  {
+    int row = char_code / face.row_stride;
+    int col = char_code % face.row_stride;
+
+    return {
+      (float)(col * face.width  + t.x * face.width) / (float)(face.texture_width),
+      (float)(row * face.height + t.y * face.height) / (float)(face.texture_height),
+    };
+  }
+
+  static inline vec3 transform_glyph_position(const face& face, const vec2& p, float x, float y, float z)
+  {
+    return {
+      p.x * face.width + x,
+      p.y * face.height + y,
+      z
+    };
+  }
+
+  void face::global(ta_parameter_writer& writer) const
+  {
+    global_polygon_textured(writer,
+                            para_control::list_type::punch_through,
+                            texture_offset,
+                            texture_size | tsp_instruction_word::dst_alpha_instr::inverse_src_alpha,
+                            texture_control_word::pixel_format::_4bpp_palette);
+  }
+
+  void face::draw_glyph(ta_parameter_writer& writer,
+                        const vec3& p,
+                        int c,
+                        uint32_t base_color) const
+  {
+    static const vec2 vtx[] = {
+      { 0, 0 },
+      { 1, 0 },
+      { 1, 1 },
+      { 0, 1 },
+    };
+
+    if (c <= 0x20 || c >= 0x7f) {
+      return;
+    }
+    c -= 0x20;
+
+    vec3 ap = transform_glyph_position(*this, vtx[0], p.x, p.y, p.z);
+    vec3 bp = transform_glyph_position(*this, vtx[1], p.x, p.y, p.z);
+    vec3 cp = transform_glyph_position(*this, vtx[2], p.x, p.y, p.z);
+    vec3 dp = transform_glyph_position(*this, vtx[3], p.x, p.y, p.z);
+
+    vec2 at = transform_glyph_texture(*this, vtx[0], c);
+    vec2 bt = transform_glyph_texture(*this, vtx[1], c);
+    vec2 ct = transform_glyph_texture(*this, vtx[2], c);
+    vec2 dt = transform_glyph_texture(*this, vtx[3], c);
+
+    quad_type_3(writer,
+                ap, at,
+                bp, bt,
+                cp, ct,
+                dp, dt,
+                base_color);
+  }
+
+  const face ter_u12n = {
+    .texture_size = tsp_instruction_word::texture_u_size::from_int(128)
+                  | tsp_instruction_word::texture_v_size::from_int(64),
+    .texture_offset = texture::offset::ter_u12n,
+    .texture_width = 128,
+    .texture_height = 64,
+    .hori_advance = 6,
+    .width = 6,
+    .height = 12,
+    .row_stride = 21,
+  };
+};

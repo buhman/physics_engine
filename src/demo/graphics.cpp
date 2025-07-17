@@ -14,21 +14,22 @@
 #include "holly/ta_fifo_texture_memory_transfer.hpp"
 #include "holly/ta_fifo_polygon_converter.hpp"
 
-#include "ta_parameter_presets.hpp"
-
+#include "math/float_types.hpp"
 #include "math/transform.hpp"
 
+#include "demo/ta_parameter_presets.hpp"
 #include "demo/graphics_primitive.hpp"
 #include "demo/graphics.hpp"
 #include "demo/ballistics.hpp"
 #include "demo/input.hpp"
+#include "demo/font.hpp"
 
 #include "maple/maple_bus_bits.hpp"
 
 namespace graphics {
 
-  static uint8_t op_buf[1024 * 1024] __attribute__((aligned(32)));
-  static ta_parameter_writer writer(op_buf, (sizeof (op_buf)));
+  static uint8_t ta_buf[1024 * 1024] __attribute__((aligned(32)));
+  static ta_parameter_writer writer(ta_buf, (sizeof (ta_buf)));
 
   static volatile int ta_in_use = 0;
   static volatile int core_in_use = 0;
@@ -37,7 +38,7 @@ namespace graphics {
   static volatile int next_frame_ix = 0;
 
   constexpr uint32_t ta_alloc
-      = ta_alloc_ctrl::pt_opb::no_list
+      = ta_alloc_ctrl::pt_opb::_32x4byte
       | ta_alloc_ctrl::tm_opb::no_list
       | ta_alloc_ctrl::t_opb::no_list
       | ta_alloc_ctrl::om_opb::no_list
@@ -48,7 +49,7 @@ namespace graphics {
     .opaque_modifier = 0,
     .translucent = 0,
     .translucent_modifier = 0,
-    .punch_through = 0
+    .punch_through = 32 * 4
   };
 
   mat4x4 view_trans;
@@ -93,10 +94,13 @@ namespace graphics {
 
   void draw()
   {
-    draw_grid(writer, view_trans);
-    draw_axis(writer, view_trans);
+    font::ter_u12n.global(writer);
+    font::ter_u12n.draw_glyph(writer, vec3(10, 10, 10), 'a', 0xffffffff);
 
-    //draw_cube(writer, view_trans * scale(0.1f), {1, 1, 0});
+    writer.append<ta_global_parameter::end_of_list>() =
+      ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
+
+    draw_axis(writer, view_trans);
 
     b.draw(writer, view_trans * scale(0.05f));
 
@@ -184,8 +188,6 @@ namespace graphics {
       }
     }
   }
-
-  static int tick = 0;
 
   void step()
   {
