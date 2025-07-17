@@ -91,22 +91,12 @@ namespace graphics {
     }
   }
 
-  demo::ballistics b;
+  demo::ballistics _ballistics;
+  demo::scene * current_scene = &_ballistics;
 
   void draw()
   {
-    font::ter_u12n.global(writer);
-    //font::ter_u12n.draw_mat4(writer, vec3(10, 22, 10), view_trans, 0xffffffff, 12);
-
-    writer.append<ta_global_parameter::end_of_list>() =
-      ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
-
-    draw_axis(writer, view_trans * scale(0.5f));
-
-    b.draw(writer, view_trans * scale(0.05f));
-
-    writer.append<ta_global_parameter::end_of_list>() =
-      ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
+    current_scene->draw(writer, view_trans * scale(0.05f));
   }
 
   void init()
@@ -114,7 +104,7 @@ namespace graphics {
     core_init();
     framebuffer::scaler_init();
 
-    b.init();
+    current_scene->init();
 
     // read
     while (spg_status::vsync(holly.SPG_STATUS));
@@ -167,9 +157,15 @@ namespace graphics {
     view_trans = view_trans * translate(vec3(0, 0, -0.9));
   }
 
-  void view_transform()
+  void input_events()
   {
-    static int last_a[4] = {};
+    struct button_state {
+      uint8_t a;
+      uint8_t b;
+      uint8_t x;
+      uint8_t y;
+    };
+    static button_state last[4] = {};
 
     for (int port_ix = 0; port_ix < 4; port_ix++) {
       auto& port = input::state.port[port_ix];
@@ -181,14 +177,21 @@ namespace graphics {
 
         auto& data = data_fields.data;
 
-        float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
-        float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
+        //float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
+        //float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
 
         bool a = ft0::data_transfer::digital_button::a(data.digital_button) == 0;
-        if (last_a[port_ix] == 0 && a) {
-          b.fire();
-        }
-        last_a[port_ix] = a;
+        bool b = ft0::data_transfer::digital_button::b(data.digital_button) == 0;
+        bool x = ft0::data_transfer::digital_button::x(data.digital_button) == 0;
+        bool y = ft0::data_transfer::digital_button::y(data.digital_button) == 0;
+        if (last[port_ix].a == 0 && a) current_scene->a();
+        if (last[port_ix].b == 0 && b) current_scene->b();
+        if (last[port_ix].x == 0 && x) current_scene->x();
+        if (last[port_ix].y == 0 && y) current_scene->y();
+        last[port_ix].a = a;
+        last[port_ix].b = b;
+        last[port_ix].x = x;
+        last[port_ix].y = y;
 
         //view_trans = view_trans * rotate_x(dx) * rotate_y(dy);
       }
@@ -197,8 +200,8 @@ namespace graphics {
 
   void step()
   {
-    view_transform();
-    b.update();
+    input_events();
+    current_scene->update();
 
     writer.offset = 0;
     draw();

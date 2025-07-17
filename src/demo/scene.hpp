@@ -7,7 +7,10 @@ namespace demo {
 
   struct scene {
     virtual void init() = 0;
-    virtual void fire() = 0;
+    virtual void a() {}
+    virtual void b() {}
+    virtual void x() {}
+    virtual void y() {}
     virtual void update() = 0;
     virtual void draw(ta_parameter_writer& writer, const mat4x4& trans) = 0;
   };
