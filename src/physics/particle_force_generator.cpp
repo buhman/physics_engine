@@ -29,4 +29,35 @@ namespace physics {
 
     particle->add_force(normalize(force) * drag_coeff);
   }
+
+  void particle_spring::update_force(particle * particle, float duration)
+  {
+    vec3 force = particle->position - other->position;
+
+    float intensity = abs<float>(magnitude(force) - rest_length) * spring_constant;
+
+    particle->add_force(normalize(force) * -intensity);
+  }
+
+  void particle_anchored_spring::update_force(particle * particle, float duration)
+  {
+    vec3 force = particle->position - *anchor;
+
+    float intensity = abs<float>(magnitude(force) - rest_length) * spring_constant;
+
+    particle->add_force(normalize(force) * -intensity);
+  }
+
+  void particle_bungee::update_force(particle * particle, float duration)
+  {
+    vec3 force = particle->position - other->position;
+
+    float _magnitude = magnitude(force);
+    if (_magnitude <= rest_length)
+      return;
+
+    float intensity = spring_constant * (rest_length - _magnitude);
+
+    particle->add_force(normalize(force) * -intensity);
+  }
 }
