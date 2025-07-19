@@ -29,7 +29,7 @@ namespace demo {
     projectile_type current_projectile_type;
     int32_t tick;
 
-    void init() override;
+    mat4x4 init() override;
     void a() override;
     void x() override;
     void update() override;

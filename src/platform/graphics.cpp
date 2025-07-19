@@ -104,7 +104,7 @@ namespace graphics {
     core_init();
     framebuffer::scaler_init();
 
-    current_scene->init();
+    view_trans = current_scene->init();
 
     // read
     while (spg_status::vsync(holly.SPG_STATUS));
@@ -144,17 +144,6 @@ namespace graphics {
                            1,
                            texture_memory_alloc.region_array.start,
                            texture_memory_alloc.object_list.start);
-
-    //vec3 t = {framebuffer::framebuffer.px_width / 2.f, framebuffer::framebuffer.px_height / 2.f, 0};
-    float s = framebuffer::framebuffer.px_height / 3.f;
-
-    view_trans
-      = scale(vec3(s, s, 1))
-      * translate(vec3(0, 0, 10))
-      * rotate_x(pi / 4)
-      * rotate_y(pi / 4)
-      * scale(vec3(-1, -1, 1));
-    view_trans = view_trans * translate(vec3(0, 0, -0.9));
   }
 
   void input_events()

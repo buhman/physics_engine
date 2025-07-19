@@ -6,7 +6,7 @@
 namespace demo {
 
   struct scene {
-    virtual void init() = 0;
+    virtual mat4x4 init() = 0;
     virtual void a() {}
     virtual void b() {}
     virtual void x() {}

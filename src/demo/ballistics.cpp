@@ -16,13 +16,21 @@ namespace demo {
     draw_cube(writer, trans * translate(particle.position) * scale(1.f), color);
   }
 
-  void ballistics::init()
+  mat4x4 ballistics::init()
   {
     current_projectile_type = projectile_type::ARTILLERY;
 
     for (int i = 0; i < max_projectiles; i++) {
       projectiles[i].type = projectile_type::NONE;
     }
+
+    mat4x4 view_trans
+      = translate(vec3(-0.5, 0.5, 0.75))
+      * rotate_x(pi / 4)
+      * rotate_y(pi / 4)
+      * scale(vec3(-1, -1, 1));
+
+    return view_trans;
   }
 
   void ballistics::a()

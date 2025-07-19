@@ -33,10 +33,11 @@ static inline vec3 screen_transform(const vec3& v)
 {
   float tx = framebuffer::framebuffer.px_width / 2.f;
   float ty = framebuffer::framebuffer.px_height / 2.f;
+  float s = framebuffer::framebuffer.px_height / 2.f;
 
-  float z = _fsrra(v.z - 9);
+  float z = _fsrra(v.z);
   float z2 = z * z;
-  return {v.x * z2 + tx , v.y * z2 + ty, z2};
+  return {(v.x) * s * z2 + tx , (v.y) * s * z2 + ty , z2};
 }
 
 static inline void draw_grid(ta_parameter_writer& writer,
