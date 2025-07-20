@@ -124,7 +124,7 @@ namespace demo {
       }
     }
 
-    float duration = 1.f / 120.0f;
+    float duration = 1.f / (60.0f * 3);
 
     for (int i = 0; i < particles_length; i++) {
       particles[i].integrate(duration);
@@ -163,6 +163,9 @@ namespace demo {
   void bridge::update()
   //void bridge::a()
   {
+    _update();
+    _update();
+    _update();
     _update();
     _update();
   }
