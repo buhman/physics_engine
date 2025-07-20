@@ -11,9 +11,38 @@
 #include "assert.h"
 
 namespace demo {
+  void bridge::cable_interpolator::interp_add(float n)
+  {
+    const int points = particles_length / 2;
+
+    interp += n;
+    if (interp < 0) {
+      cable_ix -= 1;
+      assert(n < 0 && n >= -1);
+      interp = 1.0 + n;
+    }
+    if (interp > 1) {
+      cable_ix += 1;
+      assert(n > 0 && n <= 1);
+      interp = n;
+    }
+
+    if (cable_ix >= (points - 1)) {
+      interp = 1.0;
+      cable_ix = points - 2;
+    }
+
+    if (cable_ix < 0) {
+      interp = 0;
+      cable_ix = 0;
+    }
+  }
 
   mat4x4 bridge::init()
   {
+    interpolator.interp = 0.0;
+    interpolator.cable_ix = 0;
+
     // particles
     for (int i = 0; i < particles_length; i++) {
       float x = float(i / 2) * 2.0f - 5.0f;
@@ -52,7 +81,7 @@ namespace demo {
     for (int i = 0; i < rods_length; i++) {
       rods[i].particle[0] = &particles[i * 2];
       rods[i].particle[1] = &particles[i * 2 + 1];
-      rods[i].length = 3;
+      rods[i].length = 2;
     }
 
     mat4x4 view_trans
@@ -73,11 +102,26 @@ namespace demo {
     printf("en cables %d\n", en_cables);
   }
 
+  void bridge::analog(float dx) {
+    interpolator.interp_add(dx * 0.5f);
+  }
+
   void bridge::_update()
   {
     for (int i = 0; i < particles_length; i++) {
       particles[i].force_accum = vec3(0, 0, 0);
-      particles[i].inverse_mass = 1.0f / 1.0f;
+
+      if ((i / 2) == interpolator.cable_ix) {
+        float mul = 1.0 - interpolator.interp;
+        assert(mul >= 0.0 && mul <= 1.0);
+        particles[i].inverse_mass = 1.0f / (1.0 + 10.0 * mul);
+      } else if ((i / 2) == (interpolator.cable_ix + 1)) {
+        float mul = interpolator.interp;
+        assert(mul >= 0.0 && mul <= 1.0);
+        particles[i].inverse_mass = 1.0f / (1.0 + 10.0 * mul);
+      } else {
+        particles[i].inverse_mass = 1.0f / 1.0f;
+      }
     }
 
     float duration = 1.f / 120.0f;
@@ -135,6 +179,31 @@ namespace demo {
     font::ter_u12n.draw_string(writer, center_p, "demo: bridge", 0xffffffff);
   }
 
+  static inline vec3 lerp(const vec3& a, const vec3& b, float f)
+  {
+    float dx = b.x - a.x;
+    float dy = b.y - a.y;
+    float dz = b.z - a.z;
+
+    return {
+      a.x + dx * f,
+      a.y + dy * f,
+      a.z + dz * f,
+    };
+  }
+
+  void bridge::draw_weight(ta_parameter_writer& writer, const mat4x4& trans)
+  {
+    vec3 p1 = particles[(interpolator.cable_ix * 2)].position;
+    vec3 p2 = particles[((interpolator.cable_ix + 1) * 2)].position;
+
+    vec3 p = lerp(p1, p2, interpolator.interp);
+    p.z = 0.0;
+
+    const vec3 color(1.0, 0.5, 0.0);
+    draw_cube(writer, trans * translate(p) * scale(0.3f), color);
+  }
+
   void bridge::draw(ta_parameter_writer& writer, const mat4x4& trans)
   {
     // punch through
@@ -144,7 +213,9 @@ namespace demo {
       ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
 
     // opaque
-    draw_axis(writer, trans * scale(5.f));
+    draw_axis(writer, trans * scale(2.f));
+
+    draw_weight(writer, trans);
 
     // draw particles
     for (int i = 0; i < particles_length; i++) {

@@ -168,7 +168,7 @@ namespace graphics {
 
         auto& data = data_fields.data;
 
-        //float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
+        float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
         float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
 
         bool a = ft0::data_transfer::digital_button::a(data.digital_button) == 0;
@@ -183,6 +183,8 @@ namespace graphics {
         last[port_ix].b = b;
         last[port_ix].x = x;
         last[port_ix].y = y;
+
+        current_scene->analog(dx);
 
         view_trans = view_trans * rotate_y(dy);
       }
