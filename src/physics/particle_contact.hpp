@@ -25,7 +25,7 @@ namespace physics {
     inline float get_total_inverse_mass()
     {
       float total_inverse_mass = particle[0]->inverse_mass;
-      if (particle[0]) total_inverse_mass += particle[1]->inverse_mass;
+      if (particle[1]) total_inverse_mass += particle[1]->inverse_mass;
       return total_inverse_mass;
     }
   };

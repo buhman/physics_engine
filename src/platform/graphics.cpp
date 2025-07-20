@@ -24,6 +24,7 @@
 #include "platform/font.hpp"
 
 #include "demo/ballistics.hpp"
+#include "demo/bridge.hpp"
 
 #include "maple/maple_bus_bits.hpp"
 
@@ -92,7 +93,8 @@ namespace graphics {
   }
 
   demo::ballistics _ballistics;
-  demo::scene * current_scene = &_ballistics;
+  demo::bridge _bridge;
+  demo::scene * current_scene = &_bridge;
 
   void draw()
   {
@@ -167,7 +169,7 @@ namespace graphics {
         auto& data = data_fields.data;
 
         //float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
-        //float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
+        float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
 
         bool a = ft0::data_transfer::digital_button::a(data.digital_button) == 0;
         bool b = ft0::data_transfer::digital_button::b(data.digital_button) == 0;
@@ -182,7 +184,7 @@ namespace graphics {
         last[port_ix].x = x;
         last[port_ix].y = y;
 
-        //view_trans = view_trans * rotate_x(dx) * rotate_y(dy);
+        view_trans = view_trans * rotate_y(dy);
       }
     }
   }

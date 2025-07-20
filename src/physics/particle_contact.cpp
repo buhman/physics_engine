@@ -58,7 +58,7 @@ namespace physics {
     if (particle[1]) {
       particle[1]->velocity
         = particle[1]->velocity
-        + impulse_per_inverse_mass * -particle[0]->inverse_mass;
+        + impulse_per_inverse_mass * -particle[1]->inverse_mass;
     }
   }
 
@@ -70,11 +70,11 @@ namespace physics {
 
     if (total_inverse_mass <= 0) return;
 
-    vec3 move_per_inverse_mass = contact_normal * (-penetration / total_inverse_mass);
+    vec3 move_per_inverse_mass = contact_normal * (penetration / total_inverse_mass);
 
     particle[0]->position += move_per_inverse_mass * particle[0]->inverse_mass;
     if (particle[1]) {
-      particle[1]->position += move_per_inverse_mass * particle[1]->inverse_mass;
+      particle[1]->position += move_per_inverse_mass * -particle[1]->inverse_mass;
     }
   }
 

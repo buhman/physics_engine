@@ -26,7 +26,24 @@ namespace physics {
   {
     float length;
 
+    int fill_contact(particle_contact * contact, int contact_length) const override;
+  };
+
+  struct particle_constraint
+  {
+    physics::particle * particle;
+
+    vec3 anchor;
+
     float current_length() const;
+
+    virtual int fill_contact(particle_contact * contact, int contact_length) const = 0;
+  };
+
+  struct particle_cable_constraint : particle_constraint
+  {
+    float max_length;
+    float restitution;
 
     int fill_contact(particle_contact * contact, int contact_length) const override;
   };
