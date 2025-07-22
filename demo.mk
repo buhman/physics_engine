@@ -20,9 +20,12 @@ DEMO_OBJ = \
 	src/platform/font.o \
 	src/demo/ballistics.o \
 	src/demo/bridge.o \
+	src/demo/sailboat.o \
 	src/physics/particle.o \
 	src/physics/particle_link.o \
-	src/physics/particle_contact.o
+	src/physics/particle_contact.o \
+	src/physics/body.o \
+	src/physics/force_generator.o
 
 demo.elf: LDSCRIPT = $(LIB)/main.lds
 demo.elf: $(START_OBJ) $(DEMO_OBJ) $(FONT_OBJ) $(LIBGCC)
