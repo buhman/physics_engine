@@ -87,53 +87,22 @@ static inline void draw_axis(ta_parameter_writer& writer,
             z_axis);
 }
 
-static inline void draw_cube(ta_parameter_writer& writer,
-                             const mat4x4& trans,
-                             const vec3& color)
-{
-  static const vec3 position[] = {
-    {-1.0, -1.0, 1.0},
-    {-1.0, 1.0, 1.0},
-    {-1.0, -1.0, -1.0},
-    {-1.0, 1.0, -1.0},
-    {1.0, -1.0, 1.0},
-    {1.0, 1.0, 1.0},
-    {1.0, -1.0, -1.0},
-    {1.0, 1.0, -1.0},
-  };
-  const int position_length = (sizeof (position)) / (sizeof (position[0]));
+void draw_cube(ta_parameter_writer& writer,
+               const mat4x4& trans,
+               const vec3& color);
 
-  struct quad {
-    int a, b, c, d;
-  };
+void draw_icosphere(ta_parameter_writer& writer,
+                    const mat4x4& trans,
+                    const vec3& color);
 
-  static const quad quads[] = {
-    {0, 1, 3, 2},
-    {2, 3, 7, 6},
-    {6, 7, 5, 4},
-    {4, 5, 1, 0},
-    {2, 6, 4, 0},
-    {7, 3, 1, 5}
-  };
+void draw_plane(ta_parameter_writer& writer,
+                const vec3& k,
+                const vec3& n,
+                const mat4x4& trans,
+                const vec3& color);
 
-  vec3 cache[position_length];
-  for (int i = 0; i < position_length; i++) {
-    cache[i] = screen_transform(trans * position[i]);
-  }
-
-  global_polygon_intensity(writer, color);
-
-  for (int i = 0; i < 6; i++) {
-    const vec3& ap = cache[quads[i].a];
-    const vec3& bp = cache[quads[i].b];
-    const vec3& cp = cache[quads[i].c];
-    const vec3& dp = cache[quads[i].d];
-
-    quad_type_2(writer,
-                ap,
-                bp,
-                cp,
-                dp,
-                1.0f);
-  }
-}
+void draw_halfspace(ta_parameter_writer& writer,
+                    const vec3& k,
+                    const vec3& n,
+                    const mat4x4& trans,
+                    const vec3& color);

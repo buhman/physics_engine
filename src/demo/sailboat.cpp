@@ -25,7 +25,6 @@ namespace demo {
                                  0.3f * mass * (squares.x + squares.y));
   }
 
-
   mat4x4 sailboat::init()
   {
     buoyancy.center_of_buoyancy = vec3(0.0f, 0.5f, 0.0f);

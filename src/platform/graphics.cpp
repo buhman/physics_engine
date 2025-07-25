@@ -26,6 +26,7 @@
 #include "demo/ballistics.hpp"
 #include "demo/bridge.hpp"
 #include "demo/sailboat.hpp"
+#include "demo/collision.hpp"
 
 #include "maple/maple_bus_bits.hpp"
 
@@ -96,7 +97,8 @@ namespace graphics {
   demo::ballistics _ballistics;
   demo::bridge _bridge;
   demo::sailboat _sailboat;
-  demo::scene * current_scene = &_sailboat;
+  demo::collision _collision;
+  demo::scene * current_scene = &_collision;
 
   void draw()
   {
@@ -188,7 +190,7 @@ namespace graphics {
 
         current_scene->analog(dx);
 
-        view_trans = view_trans * rotate_y(dy);
+        view_trans = view_trans * rotate_y(dy);// * rotate_x(dx);
       }
     }
   }
