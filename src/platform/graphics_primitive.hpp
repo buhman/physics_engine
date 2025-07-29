@@ -1,10 +1,9 @@
 #include "math/math.hpp"
-#include "holly/framebuffer.hpp"
 
 #include "platform/ta_parameter_presets.hpp"
+#include "platform/texture.hpp"
 
 #define _fsrra(n) (1.0f / (sqrt<float>(n)))
-
 static inline void draw_line(ta_parameter_writer& writer,
                              const vec3& p1,
                              const vec3& p2)
@@ -28,17 +27,7 @@ static inline void draw_line(ta_parameter_writer& writer,
               dp,
               intensity);
 }
-
-static inline vec3 screen_transform(const vec3& v)
-{
-  float tx = framebuffer::framebuffer.px_width / 2.f;
-  float ty = framebuffer::framebuffer.px_height / 2.f;
-  float s = framebuffer::framebuffer.px_height / 2.f;
-
-  float z = _fsrra(v.z);
-  float z2 = z * z;
-  return {(v.x) * s * z2 + tx , (v.y) * s * z2 + ty , z2};
-}
+#undef _fsrra
 
 static inline void draw_grid(ta_parameter_writer& writer,
                              const mat4x4& trans)
@@ -91,6 +80,11 @@ void draw_cube(ta_parameter_writer& writer,
                const mat4x4& trans,
                const vec3& color);
 
+void draw_textured_cube(ta_parameter_writer& writer,
+                        const mat4x4& trans,
+                        const vec3& scale,
+                        const texture::cube_texture_offsets& offsets);
+
 void draw_icosphere(ta_parameter_writer& writer,
                     const mat4x4& trans,
                     const vec3& color);
@@ -106,3 +100,7 @@ void draw_halfspace(ta_parameter_writer& writer,
                     const vec3& n,
                     const mat4x4& trans,
                     const vec3& color);
+
+void draw_textured_voxel(ta_parameter_writer& writer,
+                         const mat4x4& trans,
+                         int texture_offset);

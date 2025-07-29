@@ -27,6 +27,7 @@
 #include "demo/bridge.hpp"
 #include "demo/sailboat.hpp"
 #include "demo/collision.hpp"
+#include "demo/lizard/main.hpp"
 
 #include "maple/maple_bus_bits.hpp"
 
@@ -94,14 +95,19 @@ namespace graphics {
     }
   }
 
+  /*
   demo::ballistics _ballistics;
   demo::bridge _bridge;
   demo::sailboat _sailboat;
   demo::collision _collision;
-  demo::scene * current_scene = &_collision;
+  */
+  demo::lizard _lizard;
+  demo::scene * current_scene = &_lizard;
 
   void draw()
   {
+    holly.PT_ALPHA_REF = 15;
+
     current_scene->draw(writer, view_trans * scale(0.05f));
   }
 
@@ -172,25 +178,39 @@ namespace graphics {
 
         auto& data = data_fields.data;
 
-        float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * 0.001;
-        float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * 0.001;
+        float dl = static_cast<float>(data.analog_coordinate_axis[0]) * (1.f / 255.f);
+        float dr = static_cast<float>(data.analog_coordinate_axis[1]) * (1.f / 255.f);
+        float dx = static_cast<float>(data.analog_coordinate_axis[2] - 0x80) * (1.f / 128.f);
+        float dy = static_cast<float>(data.analog_coordinate_axis[3] - 0x80) * (1.f / 128.f);
 
         bool a = ft0::data_transfer::digital_button::a(data.digital_button) == 0;
         bool b = ft0::data_transfer::digital_button::b(data.digital_button) == 0;
         bool x = ft0::data_transfer::digital_button::x(data.digital_button) == 0;
         bool y = ft0::data_transfer::digital_button::y(data.digital_button) == 0;
-        if (last[port_ix].a == 0 && a) current_scene->a();
-        if (last[port_ix].b == 0 && b) current_scene->b();
-        if (last[port_ix].x == 0 && x) current_scene->x();
-        if (last[port_ix].y == 0 && y) current_scene->y();
+
+        bool ra = ft0::data_transfer::digital_button::ra(data.digital_button) == 0;
+        bool la = ft0::data_transfer::digital_button::la(data.digital_button) == 0;
+        bool da = ft0::data_transfer::digital_button::da(data.digital_button) == 0;
+        bool ua = ft0::data_transfer::digital_button::ua(data.digital_button) == 0;
+
+        if (a) current_scene->a();
+        if (b) current_scene->b();
+        if (x) current_scene->x();
+        if (y) current_scene->y();
+
+        if (ra) current_scene->ra();
+        if (la) current_scene->la();
+        if (da) current_scene->da();
+        if (ua) current_scene->ua();
+
         last[port_ix].a = a;
         last[port_ix].b = b;
         last[port_ix].x = x;
         last[port_ix].y = y;
 
-        current_scene->analog(dx);
+        current_scene->analog(dl, dr, dx, dy);
 
-        view_trans = view_trans * rotate_y(dy);// * rotate_x(dx);
+        //view_trans = rotate_y(dy) * view_trans;// * rotate_x(dx);
       }
     }
   }

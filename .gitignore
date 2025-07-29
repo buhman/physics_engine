@@ -13,3 +13,5 @@ __pycache__
 *.blend1
 *.scramble
 *.FCStd1
+*.data
+*_128.png

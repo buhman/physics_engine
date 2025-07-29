@@ -1,6 +1,18 @@
 FONT_OBJ = \
 	font/ter_u12n.data.o
 
+TEXTURE_OBJ = \
+	texture/igh25_box_top_32.data.o \
+	texture/igh25_box_bottom_32.data.o \
+	texture/igh25_box_side_32.data.o \
+	texture/walking/frame0000_128.data.o \
+	texture/walking/frame0001_128.data.o \
+	texture/walking/frame0002_128.data.o \
+	texture/walking/frame0003_128.data.o \
+	texture/walking/frame0004_128.data.o \
+	texture/walking/frame0005_128.data.o \
+	texture/walking/frame0006_128.data.o
+
 DEMO_OBJ = \
 	$(LIB)/holly/core.o \
 	$(LIB)/holly/region_array.o \
@@ -23,6 +35,8 @@ DEMO_OBJ = \
 	src/demo/bridge.o \
 	src/demo/sailboat.o \
 	src/demo/collision.o \
+	src/demo/lizard/main.o \
+	src/demo/lizard/world.o \
 	src/physics/particle.o \
 	src/physics/particle_link.o \
 	src/physics/particle_contact.o \
@@ -31,4 +45,16 @@ DEMO_OBJ = \
 	src/physics/collide.o
 
 demo.elf: LDSCRIPT = $(LIB)/main.lds
-demo.elf: $(START_OBJ) $(DEMO_OBJ) $(FONT_OBJ) $(LIBGCC)
+demo.elf: $(START_OBJ) $(DEMO_OBJ) $(FONT_OBJ) $(TEXTURE_OBJ) $(LIBGCC)
+
+%_128.png: %.png
+	python tools/canvas_size.py $< 128 32 $@
+
+texture/igh25_box_%.data: texture/igh25_box_%.png
+	python ../model_generator/color_convert.py $< rgb565 twiddled non_mipmapped $@
+
+texture/walking/%.data: texture/walking/%.png
+	python ../model_generator/color_convert.py $< argb4444 twiddled non_mipmapped $@
+
+font/ter_u12n.data:
+	$(LIB)/tools/ttf_bitmap2 20 7f 128 64 /usr/share/fonts/terminus/ter-u12n.otb $@ > /dev/null

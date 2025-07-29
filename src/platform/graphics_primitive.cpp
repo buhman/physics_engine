@@ -154,7 +154,7 @@ void draw_icosphere(ta_parameter_writer& writer,
     const vec3& ap = position_cache[tris[i].a];
     const vec3& bp = position_cache[tris[i].b];
     const vec3& cp = position_cache[tris[i].c];
-    const float& intensity = _intensity(trans, normal[tris[i].n]);
+    const float intensity = _intensity(trans, normal[tris[i].n]);
 
     tri_type_2(writer,
                ap,
@@ -260,4 +260,290 @@ void draw_halfspace(ta_parameter_writer& writer,
               cp,
               dp,
               1.0f);
+}
+
+void draw_textured_cube(ta_parameter_writer& writer,
+                        const mat4x4& trans,
+                        const vec3& scale,
+                        const texture::cube_texture_offsets& offsets)
+{
+  static const vec3 position[] = {
+    {-0.5, -0.5,  0.5},
+    {-0.5,  0.5,  0.5},
+    {-0.5, -0.5, -0.5},
+    {-0.5,  0.5, -0.5},
+    { 0.5, -0.5,  0.5},
+    { 0.5,  0.5,  0.5},
+    { 0.5, -0.5, -0.5},
+    { 0.5,  0.5, -0.5},
+  };
+  static const vec3 normal[] = {
+    {-1.0, -0.0, -0.0},
+    {-0.0, -0.0, -1.0},
+    { 1.0, -0.0, -0.0},
+    {-0.0, -0.0,  1.0},
+    {-0.0, -1.0, -0.0},
+    {-0.0,  1.0, -0.0},
+  };
+  static const vec2 texture[] = {
+    {0.0, 0.0},
+    {1.0, 0.0},
+    {1.0, 1.0},
+    {0.0, 1.0},
+  };
+  const int position_length = (sizeof (position)) / (sizeof (position[0]));
+
+  struct quad {
+    int a, b, c, d;
+  };
+
+  static const quad quads[] = {
+    {0, 1, 3, 2}, // front   (z, y)
+    {2, 3, 7, 6}, // left    (x, y)
+    {6, 7, 5, 4}, // rear    (z, y)
+    {4, 5, 1, 0}, // right   (x, y)
+    {2, 6, 4, 0}, // bottom  (x, z)
+    {7, 3, 1, 5}  // top     (x, z)
+  };
+
+  const vec2 uv_scale[] = {
+    {scale.z, scale.y},
+    {scale.x, scale.y},
+    {scale.z, scale.y},
+    {scale.x, scale.y},
+    {scale.z, scale.x},
+    {scale.z, scale.x},
+  };
+
+  const int quads_length = (sizeof (quads)) / (sizeof (quads[0]));
+
+  vec3 position_cache[position_length];
+  for (int i = 0; i < position_length; i++) {
+    position_cache[i] = trans * position[i];
+  }
+
+  int texture_uv_size
+    = tsp_instruction_word::texture_shading_instruction::decal
+    | tsp_instruction_word::src_alpha_instr::one
+    | tsp_instruction_word::dst_alpha_instr::zero
+    | tsp_instruction_word::texture_u_size::from_int(32)
+    | tsp_instruction_word::texture_v_size::from_int(32);
+
+  int pixel_format
+    = texture_control_word::pixel_format::_565;
+
+  const vec4 color = {0, 0, 0, 0};
+
+  global_polygon_textured_intensity(writer,
+                                    color,
+                                    para_control::list_type::opaque,
+                                    offsets.side,
+                                    texture_uv_size,
+                                    pixel_format);
+
+  for (int i = 0; i < quads_length; i++) {
+    if (i == 4)
+      global_polygon_textured_intensity(writer,
+                                        color,
+                                        para_control::list_type::opaque,
+                                        offsets.bottom,
+                                        texture_uv_size,
+                                        pixel_format);
+    if (i == 5)
+      global_polygon_textured_intensity(writer,
+                                        color,
+                                        para_control::list_type::opaque,
+                                        offsets.top,
+                                        texture_uv_size,
+                                        pixel_format);
+
+    const vec3& ap = position_cache[quads[i].a];
+    const vec3& bp = position_cache[quads[i].b];
+    const vec3& cp = position_cache[quads[i].c];
+    const vec3& dp = position_cache[quads[i].d];
+
+    const vec2& at = texture[3] * uv_scale[i];
+    const vec2& bt = texture[0] * uv_scale[i];
+    const vec2& ct = texture[1] * uv_scale[i];
+    const vec2& dt = texture[2] * uv_scale[i];
+
+    const float base_intensity = _intensity(trans, normal[i]);
+
+    quad_type_7_maybe_clip(writer,
+                           ap, at,
+                           bp, bt,
+                           cp, ct,
+                           dp, dt,
+                           base_intensity);
+  }
+}
+
+constexpr inline float pow(float x, int n)
+{
+  for (int i = 0; i < n; i++)
+    x *= x;
+
+  return x;
+}
+
+float alpha_mul = 0.9;
+
+void draw_textured_voxel(ta_parameter_writer& writer,
+                         const mat4x4& trans,
+                         int texture_offset)
+{
+  static const vec3 position[] = {
+    {-0.5,  0.5, 0.0},
+    { 0.5,  0.5, 0.0},
+    { 0.5, -0.5, 0.0},
+    {-0.5, -0.5, 0.0},
+  };
+  static const vec2 texture[] = {
+    {0.0, 0.0},
+    {1.0, 0.0},
+    {1.0, 1.0},
+    {0.0, 1.0},
+  };
+  const int position_length = (sizeof (position)) / (sizeof (position[0]));
+
+  const vec3 pos_scale = {96 / 32, 1.0f, 1.0f};
+  const vec2 uv_scale = {96.0f / 128.0f, 1.0};
+
+  vec3 position_cache[position_length];
+  for (int i = 0; i < position_length; i++) {
+    position_cache[i] = trans * (position[i] * pos_scale);
+  }
+
+  int texture_uv_size
+    = tsp_instruction_word::texture_shading_instruction::modulate_alpha
+    | tsp_instruction_word::src_alpha_instr::src_alpha
+    | tsp_instruction_word::dst_alpha_instr::inverse_src_alpha
+    | tsp_instruction_word::texture_u_size::from_int(128)
+    | tsp_instruction_word::texture_v_size::from_int(32)
+    | tsp_instruction_word::use_alpha;
+
+  int pixel_format
+    = texture_control_word::pixel_format::_4444;
+
+  const float table[] = {
+    0.063,
+    0.063,
+    0.063,
+    0.074,
+    0.077, // after purple
+    0.077, // after purple
+    0.077, // after purple
+    0.077, // after purple
+    0.077, // after purple
+    0.084, // purple
+    0.084, // purple
+    0.084, // purple
+    0.084, // purple
+    0.084, // purple
+    0.090,
+    0.090,
+    0.090,
+    0.100,
+    0.100,
+    0.100,
+    0.111,
+    0.111,
+    0.111,
+    0.129,
+    0.129,
+    0.129,
+    0.148,
+    0.148,
+    0.148,
+    0.180,
+    0.180,
+    0.180,
+    0.440, // green
+    0.440, // green
+    0.440, // green
+    0.881, // yellow
+    1.0,
+    1.0,
+    1.0,
+    0.881, // yellow
+    0.440, // green
+    0.440, // green
+    0.440, // green
+    0.180,
+    0.180,
+    0.180,
+    0.148,
+    0.148,
+    0.148,
+    0.129,
+    0.129,
+    0.129,
+    0.111,
+    0.111,
+    0.111,
+    0.100,
+    0.100,
+    0.100,
+    0.090,
+    0.090,
+    0.090,
+    0.084, // purple
+    0.084, // purple
+    0.084, // purple
+    0.084, // purple
+    0.084, // purple
+    0.077, // after purple
+    0.077, // after purple
+    0.077, // after purple
+    0.077, // after purple
+    0.077, // after purple
+    0.074,
+    0.063,
+    0.063,
+    0.063,
+  };
+  const int table_length = (sizeof (table)) / (sizeof (table[0]));
+
+  constexpr int num_quads = table_length;
+  constexpr int half_quads = (num_quads - 1) / 2;
+  constexpr float inverse_half_quads = 1.0f / (float)half_quads;
+
+
+  for (int i = 0; i < num_quads; i++) {
+    float z = (float)(i - half_quads) * inverse_half_quads;
+    float s = sin<float>(z * pi * 0.5f + pi * 0.5f);
+    //printf("%f\n", s);
+    //float a = pow(s, 5);
+    float a = table[i];
+    //float a = alpha_mul;
+    vec4 color = {1, 1, 1, a};
+
+    global_polygon_textured_intensity(writer,
+                                      color,
+                                      para_control::list_type::punch_through,
+                                      texture_offset,
+                                      texture_uv_size,
+                                      pixel_format);
+
+    vec3 z_trans = {0, 0, z * 0.35f};
+    const vec3& ap = trans * (position[0] * pos_scale + z_trans);
+    const vec3& bp = trans * (position[1] * pos_scale + z_trans);
+    const vec3& cp = trans * (position[2] * pos_scale + z_trans);
+    const vec3& dp = trans * (position[3] * pos_scale + z_trans);
+
+    const vec2& at = texture[0] * uv_scale;
+    const vec2& bt = texture[1] * uv_scale;
+    const vec2& ct = texture[2] * uv_scale;
+    const vec2& dt = texture[3] * uv_scale;
+
+    //const float base_intensity = _intensity(trans, normal[i]);
+    const float base_intensity = 1.0f;
+
+    quad_type_7_maybe_clip(writer,
+                           ap, at,
+                           bp, bt,
+                           cp, ct,
+                           dp, dt,
+                           base_intensity);
+  }
 }

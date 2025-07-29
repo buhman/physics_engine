@@ -25,7 +25,7 @@ namespace demo {
     void draw_weight(ta_parameter_writer& writer, const mat4x4& trans);
     void draw(ta_parameter_writer& writer, const mat4x4& trans) override;
     void a() override;
-    void analog(float dx) override;
+    void analog(float dl, float dr, float dx, float dy) override;
 
     static const inline int particles_length = 12;
     physics::particle particles[particles_length];

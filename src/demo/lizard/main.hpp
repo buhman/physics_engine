@@ -1,0 +1,40 @@
+#pragma once
+
+#include "demo/scene.hpp"
+#include "demo/lizard/world.hpp"
+
+namespace demo {
+
+  struct lizard : scene {
+    world::level * current_level;
+    vec3 lizard_position;
+    vec3 lizard_velocity;
+    float lizard_heading;
+    float lizard_frame;
+
+    bool collided;
+
+    mat4x4 view_trans;
+
+    float vx;
+    float vy;
+
+    mat4x4 init() override;
+
+    void update() override;
+
+    void y() override;
+    void x() override;
+    void b() override;
+    void a() override;
+
+    void analog(float dl, float dr, float dx, float dy) override;
+
+    world::platform * lizard_collide();
+
+    void draw_hud(ta_parameter_writer& writer);
+    void draw_platform(ta_parameter_writer& writer, const mat4x4& trans, const world::platform& p);
+    void draw_lizard(ta_parameter_writer& writer, const mat4x4& trans);
+    void draw(ta_parameter_writer& writer, const mat4x4& trans) override;
+  };
+}

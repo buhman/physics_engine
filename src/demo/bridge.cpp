@@ -102,7 +102,7 @@ namespace demo {
     printf("en cables %d\n", en_cables);
   }
 
-  void bridge::analog(float dx) {
+  void bridge::analog(float dl, float dr, float dx, float dy) {
     interpolator.interp_add(dx * 0.5f);
   }
 

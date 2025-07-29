@@ -83,10 +83,10 @@ namespace font {
     int32_t whole = num;
     offset += unparse_base10_unsigned(&s[offset], whole, 0, 0);
     s[offset++] = '.';
-    int32_t fraction = (int32_t)((num - (float)whole) * 1000.0);
+    int32_t fraction = (int32_t)((num - (float)whole) * 1000000000.0);
     if (fraction < 0)
       fraction = -fraction;
-    offset += unparse_base10_unsigned(&s[offset], fraction, 3, '0');
+    offset += unparse_base10_unsigned(&s[offset], fraction, 9, '0');
     return offset;
   }
 
