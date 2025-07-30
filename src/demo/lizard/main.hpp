@@ -10,7 +10,9 @@ namespace demo {
     vec3 lizard_position;
     vec3 lizard_velocity;
     float lizard_heading;
-    float lizard_frame;
+    float lizard_rotation;
+    float lizard_walking_frame;
+    float lizard_turning_frame;
 
     bool collided;
 

@@ -13,7 +13,7 @@
 
 extern float alpha_mul;
 
-const int lizard_frames[] = {
+const int lizard_walking_frames[] = {
   texture::offset::walking_frame0000,
   texture::offset::walking_frame0001,
   texture::offset::walking_frame0002,
@@ -22,7 +22,19 @@ const int lizard_frames[] = {
   texture::offset::walking_frame0005,
   texture::offset::walking_frame0006,
 };
-const int lizard_frames_count = (sizeof (lizard_frames)) / (sizeof (lizard_frames[0]));
+const int lizard_walking_frames_count = (sizeof (lizard_walking_frames)) / (sizeof (lizard_walking_frames[0]));
+
+const int lizard_turning_frames[] = {
+  texture::offset::turning_frame0000,
+  texture::offset::turning_frame0001,
+  texture::offset::turning_frame0002,
+  texture::offset::turning_frame0003,
+  texture::offset::turning_frame0004,
+  texture::offset::turning_frame0005,
+  texture::offset::turning_frame0006,
+};
+const int lizard_turning_frames_count = (sizeof (lizard_turning_frames)) / (sizeof (lizard_turning_frames[0]));
+
 int last_drawn_frame;
 
 namespace demo {
@@ -62,6 +74,11 @@ namespace demo {
     if (!collided)
       lizard_velocity.y -= 0.01;
     */
+    lizard_rotation *= 0.8;
+
+    lizard_turning_frame += lizard_rotation * 10;
+
+    lizard_heading += lizard_rotation;
 
     if (abs(lizard_velocity.x) > 0.05)
       lizard_velocity.x = 0.05 * sign(lizard_velocity.x);
@@ -74,7 +91,7 @@ namespace demo {
     lizard_velocity.y *= 0.8;
     lizard_velocity.z *= 0.8;
 
-    lizard_frame += magnitude(lizard_velocity) * 15;
+    lizard_walking_frame += magnitude(lizard_velocity) * 15;
 
     lizard_position.x += lizard_velocity.x;
     lizard_position.y += lizard_velocity.y;
@@ -106,12 +123,12 @@ namespace demo {
 
   void lizard::x()
   {
-    lizard_heading -= pi * (1.0f / 160);
+    lizard_rotation += pi * (1.0f / 160);
   }
 
   void lizard::b()
   {
-    lizard_heading += pi * (1.0f / 160);
+    lizard_rotation -= pi * (1.0f / 160);
   }
 
   void lizard::analog(float dl, float dr, float dx, float dy)
@@ -192,14 +209,25 @@ namespace demo {
                    t,
                    vec3(1, 0.5, 0));
     */
-    int frame = ((int)lizard_frame) % lizard_frames_count;
-    if (frame < 0)
-      frame = lizard_frames_count + frame;
-    last_drawn_frame = frame;
+    if (abs(lizard_rotation) > 0) {
+      int frame = ((int)lizard_turning_frame) % lizard_turning_frames_count;
+      if (frame < 0)
+        frame = lizard_turning_frames_count + frame;
+      last_drawn_frame = frame;
 
-    draw_textured_voxel(writer,
-                        t,
-                        lizard_frames[frame]);
+      draw_textured_voxel(writer,
+                          t,
+                          lizard_turning_frames[frame]);
+    } else {
+      int frame = ((int)lizard_walking_frame) % lizard_walking_frames_count;
+      if (frame < 0)
+        frame = lizard_walking_frames_count + frame;
+      last_drawn_frame = frame;
+
+      draw_textured_voxel(writer,
+                          t,
+                          lizard_walking_frames[frame]);
+    }
   }
 
   void lizard::draw(ta_parameter_writer& writer, const mat4x4& _)

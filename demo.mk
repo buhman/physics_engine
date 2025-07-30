@@ -11,8 +11,14 @@ TEXTURE_OBJ = \
 	texture/walking/frame0003_128.data.o \
 	texture/walking/frame0004_128.data.o \
 	texture/walking/frame0005_128.data.o \
-	texture/walking/frame0006_128.data.o
-
+	texture/walking/frame0006_128.data.o \
+	texture/turning/frame0000_128.data.o \
+	texture/turning/frame0001_128.data.o \
+	texture/turning/frame0002_128.data.o \
+	texture/turning/frame0003_128.data.o \
+	texture/turning/frame0004_128.data.o \
+	texture/turning/frame0005_128.data.o \
+	texture/turning/frame0006_128.data.o
 DEMO_OBJ = \
 	$(LIB)/holly/core.o \
 	$(LIB)/holly/region_array.o \
@@ -54,6 +60,9 @@ texture/igh25_box_%.data: texture/igh25_box_%.png
 	python ../model_generator/color_convert.py $< rgb565 twiddled non_mipmapped $@
 
 texture/walking/%.data: texture/walking/%.png
+	python ../model_generator/color_convert.py $< argb4444 twiddled non_mipmapped $@
+
+texture/turning/%.data: texture/turning/%.png
 	python ../model_generator/color_convert.py $< argb4444 twiddled non_mipmapped $@
 
 font/ter_u12n.data:

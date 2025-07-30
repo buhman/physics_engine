@@ -122,9 +122,9 @@ def generate_level(name, platforms):
     yield "};"
 
 def generate_file(name_platforms_list):
-    yield '#include "demo/platform/world.hpp"'
+    yield '#include "demo/lizard/world.hpp"'
     yield ""
-    yield f"namespace demo::map {{"
+    yield f"namespace demo {{"
     yield ""
     for name, platforms in name_platforms_list:
         yield from generate_level(name, platforms)

@@ -18,6 +18,13 @@
 #include "texture/walking/frame0004_128.data.h"
 #include "texture/walking/frame0005_128.data.h"
 #include "texture/walking/frame0006_128.data.h"
+#include "texture/turning/frame0000_128.data.h"
+#include "texture/turning/frame0001_128.data.h"
+#include "texture/turning/frame0002_128.data.h"
+#include "texture/turning/frame0003_128.data.h"
+#include "texture/turning/frame0004_128.data.h"
+#include "texture/turning/frame0005_128.data.h"
+#include "texture/turning/frame0006_128.data.h"
 
 namespace texture {
   struct entry {
@@ -81,6 +88,41 @@ namespace texture {
       .start = reinterpret_cast<void *>(&_binary_texture_walking_frame0006_128_data_start),
       .size = reinterpret_cast<int>(&_binary_texture_walking_frame0006_128_data_size),
       .offset = offset::walking_frame0006,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0000_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0000_128_data_size),
+      .offset = offset::turning_frame0000,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0001_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0001_128_data_size),
+      .offset = offset::turning_frame0001,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0002_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0002_128_data_size),
+      .offset = offset::turning_frame0002,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0003_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0003_128_data_size),
+      .offset = offset::turning_frame0003,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0004_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0004_128_data_size),
+      .offset = offset::turning_frame0004,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0005_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0005_128_data_size),
+      .offset = offset::turning_frame0005,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_texture_turning_frame0006_128_data_start),
+      .size = reinterpret_cast<int>(&_binary_texture_turning_frame0006_128_data_size),
+      .offset = offset::turning_frame0006,
     },
   };
 

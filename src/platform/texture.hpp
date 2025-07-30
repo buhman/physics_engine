@@ -6,6 +6,7 @@ namespace texture {
     constexpr int igh25_box_top_32         = ter_u12n + 4096;
     constexpr int igh25_box_bottom_32      = igh25_box_top_32 + 2048;
     constexpr int igh25_box_side_32        = igh25_box_bottom_32 + 2048;
+
     constexpr int walking_frame0000        = igh25_box_side_32 + 2048;
     constexpr int walking_frame0001        = walking_frame0000 + 8192;
     constexpr int walking_frame0002        = walking_frame0001 + 8192;
@@ -13,6 +14,14 @@ namespace texture {
     constexpr int walking_frame0004        = walking_frame0003 + 8192;
     constexpr int walking_frame0005        = walking_frame0004 + 8192;
     constexpr int walking_frame0006        = walking_frame0005 + 8192;
+
+    constexpr int turning_frame0000        = walking_frame0006 + 8192;
+    constexpr int turning_frame0001        = turning_frame0000 + 8192;
+    constexpr int turning_frame0002        = turning_frame0001 + 8192;
+    constexpr int turning_frame0003        = turning_frame0002 + 8192;
+    constexpr int turning_frame0004        = turning_frame0003 + 8192;
+    constexpr int turning_frame0005        = turning_frame0004 + 8192;
+    constexpr int turning_frame0006        = turning_frame0005 + 8192;
   }
 
   struct cube_texture_offsets {
