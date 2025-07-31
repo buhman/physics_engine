@@ -7,6 +7,7 @@ namespace demo {
 
   struct lizard : scene {
     world::level * current_level;
+    world::platform * last_platform;
     vec3 lizard_position;
     vec3 lizard_velocity;
     float lizard_heading;
@@ -29,6 +30,13 @@ namespace demo {
     void x() override;
     void b() override;
     void a() override;
+
+    void ra() override;
+    void la() override;
+    void ua() override;
+    void da() override;
+
+    void start() override;
 
     void analog(float dl, float dr, float dx, float dy) override;
 

@@ -193,7 +193,9 @@ namespace graphics {
         bool da = ft0::data_transfer::digital_button::da(data.digital_button) == 0;
         bool ua = ft0::data_transfer::digital_button::ua(data.digital_button) == 0;
 
-        if (a) current_scene->a();
+        bool start = ft0::data_transfer::digital_button::start(data.digital_button) == 0;
+
+        if (last[port_ix].a != a && a) current_scene->a();
         if (b) current_scene->b();
         if (x) current_scene->x();
         if (y) current_scene->y();
@@ -202,6 +204,8 @@ namespace graphics {
         if (la) current_scene->la();
         if (da) current_scene->da();
         if (ua) current_scene->ua();
+
+        if (start) current_scene->start();
 
         last[port_ix].a = a;
         last[port_ix].b = b;

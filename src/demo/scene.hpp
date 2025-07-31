@@ -16,6 +16,7 @@ namespace demo {
     virtual void la() {}
     virtual void da() {}
     virtual void ua() {}
+    virtual void start() {}
     virtual void update() = 0;
     virtual void draw(ta_parameter_writer& writer, const mat4x4& trans) = 0;
   };

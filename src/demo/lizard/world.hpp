@@ -16,7 +16,7 @@ namespace demo::world {
     int platforms_length;
   };
 
-  constexpr int lookup_table_dim = 128;
+  constexpr int lookup_table_dim = 256;
 
   struct platform_lookup {
     vec2i xz_offset;

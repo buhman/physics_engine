@@ -47,14 +47,15 @@ namespace demo {
 
   mat4x4 lizard::init()
   {
-    vx = 0;
-    vy = 0;
+    vx = -pi / 4;
+    vy = -pi / 4;
 
-    current_level = &demo::level1_level;
+    current_level = &demo::igh25_map1_level;
 
     world::table_build(*current_level);
 
-    lizard_position = {7.5, 1, 7.5};
+    lizard_position = {2.5, 1, 2.5};
+    //lizard_position = {218.5, 0, 65.5};
     lizard_velocity = {0, 0, 0};
 
     return view_trans;
@@ -70,39 +71,40 @@ namespace demo {
 
   void lizard::update()
   {
-    /*
-    if (!collided)
-      lizard_velocity.y -= 0.01;
-    */
     lizard_rotation *= 0.8;
 
     lizard_turning_frame += lizard_rotation * 10;
 
     lizard_heading += lizard_rotation;
 
-    if (abs(lizard_velocity.x) > 0.05)
-      lizard_velocity.x = 0.05 * sign(lizard_velocity.x);
-    if (abs(lizard_velocity.y) > 0.05)
-      lizard_velocity.y = 0.05 * sign(lizard_velocity.y);
-    if (abs(lizard_velocity.z) > 0.05)
-      lizard_velocity.z = 0.05 * sign(lizard_velocity.z);
+    if (abs(lizard_velocity.x) > 0.10)
+      lizard_velocity.x = 0.10 * sign(lizard_velocity.x);
+    if (abs(lizard_velocity.y) > 0.20)
+      lizard_velocity.y = 0.20 * sign(lizard_velocity.y);
+    if (abs(lizard_velocity.z) > 0.10)
+      lizard_velocity.z = 0.10 * sign(lizard_velocity.z);
 
     lizard_velocity.x *= 0.8;
-    lizard_velocity.y *= 0.8;
+    lizard_velocity.y *= 0.99;
     lizard_velocity.z *= 0.8;
 
     lizard_walking_frame += magnitude(lizard_velocity) * 15;
 
+    world::platform * p = lizard_collide();
+    collided = (p != nullptr);
+    if (!collided) {
+      lizard_velocity.y -= 0.01;
+    } else {
+      last_platform = p;
+      //lizard_position.y -= -lizard_velocity.y;
+      float pp = p->position.y + p->scale.y * 0.5;
+      //lizard_velocity.y *= 0.1;
+      lizard_position.y = pp + 0.5;
+    }
+
     lizard_position.x += lizard_velocity.x;
     lizard_position.y += lizard_velocity.y;
     lizard_position.z += lizard_velocity.z;
-
-    world::platform * p = lizard_collide();
-    collided = p != nullptr;
-
-    if (collided) {
-      lizard_position.y -= -lizard_velocity.y;
-    }
 
     view_trans
       = translate(vec3(0, 0, 3))
@@ -113,35 +115,72 @@ namespace demo {
 
   void lizard::y()
   {
-    lizard_velocity.y += 0.01;
+    //lizard_velocity.y += 0.01;
   }
 
   void lizard::a()
   {
-    lizard_velocity.y -= 0.01;
+    //lizard_velocity.y -= 0.01;
+    if (collided) {
+      lizard_velocity.y = 30;
+    }
+  }
+
+  void lizard::start()
+  {
+    if (last_platform == nullptr)
+      init();
+    else {
+      lizard_velocity = {0, 0, 0};
+      lizard_position = last_platform->position;
+      lizard_position.y += 0.5;
+    }
+  }
+
+  void lizard::ra()
+  {
+    vx += 0.01f;
+  }
+
+  void lizard::la()
+  {
+    vx -= 0.01f;
+  }
+
+  void lizard::ua()
+  {
+    vy += 0.01f;
+  }
+
+  void lizard::da()
+  {
+    vy -= 0.01f;
   }
 
   void lizard::x()
   {
-    lizard_rotation += pi * (1.0f / 160);
+    //lizard_rotation += pi * (1.0f / 160);
   }
 
   void lizard::b()
   {
-    lizard_rotation -= pi * (1.0f / 160);
+    //lizard_rotation -= pi * (1.0f / 160);
   }
 
   void lizard::analog(float dl, float dr, float dx, float dy)
   {
     //float forward = (dr - dl) * -0.001f;
     //alpha_mul += forward;
-    float forward = (dr - dl) * -0.04f;
+    float forward = (dr - dl) * -0.1f;
+    //vx += forward * 0.5f;
 
     lizard_velocity.x += -cos(lizard_heading) * forward;
     lizard_velocity.z += sin(lizard_heading) * forward;
 
-    vy += dy * 0.03f;
-    vx += dx * 0.03f;
+    lizard_rotation += -dx * 0.03f;
+
+    //vy += dy * 0.03f;
+    //vx += dx * 0.03f;
   }
 
   world::platform * lizard::lizard_collide()
@@ -181,7 +220,12 @@ namespace demo {
       font::ter_u12n.draw_string(writer, status_p, "air", 0xffffffff);
     */
 
-    font::ter_u12n.draw_float(writer, status_p, (float)last_drawn_frame, 0xffffffff, 10);
+    font::ter_u12n.draw_float(writer, status_p, (float)lizard_position.x, 0xffffffff, 10);
+    status_p.y += 12;
+    font::ter_u12n.draw_float(writer, status_p, (float)lizard_position.y, 0xffffffff, 10);
+    status_p.y += 12;
+    font::ter_u12n.draw_float(writer, status_p, (float)lizard_position.z, 0xffffffff, 10);
+    //font::ter_u12n.draw_float(writer, status_p, (float)last_drawn_frame, 0xffffffff, 10);
   }
 
   void lizard::draw_platform(ta_parameter_writer& writer, const mat4x4& trans, const world::platform& p)
@@ -209,7 +253,7 @@ namespace demo {
                    t,
                    vec3(1, 0.5, 0));
     */
-    if (abs(lizard_rotation) > 0) {
+    if (abs(lizard_rotation) > 0.1) {
       int frame = ((int)lizard_turning_frame) % lizard_turning_frames_count;
       if (frame < 0)
         frame = lizard_turning_frames_count + frame;
@@ -236,7 +280,6 @@ namespace demo {
     const mat4x4& trans = view_trans;
 
     draw_hud(writer);
-
     draw_lizard(writer, trans);
 
     writer.append<ta_global_parameter::end_of_list>() =

@@ -9,6 +9,10 @@
 
 void vbr100()
 {
+  if (sh7091.CCN.EXPEVT == 0xe0) {
+    serial::string("vbr100 expevt == 0xe0\n");
+    return;
+  }
   serial::string("vbr100\n");
   interrupt_exception();
 }

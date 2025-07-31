@@ -51,6 +51,8 @@ def visit_pixels(x, y, width, height):
             xx = x + xi
             yy = y + yi
             location = (xx, yy)
+            if location in visited:
+                print(location)
             assert location not in visited
             visited.add(location)
 
