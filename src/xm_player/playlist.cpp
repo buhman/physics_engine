@@ -71,7 +71,7 @@ namespace playlist {
 
   bool next(bool stop_sound)
   {
-    if (state.loops < 0 || state.loops >= 3) {
+    if (state.loops < 0 || state.loops >= 1) {
       state.playlist_ix += 1;
       state.loops = 0;
 

@@ -112,3 +112,6 @@ void draw_halfspace(ta_parameter_writer& writer,
 void draw_textured_voxel(ta_parameter_writer& writer,
                          const mat4x4& trans,
                          int texture_offset);
+
+void draw_lizard_mv(ta_parameter_writer& writer,
+                    const mat4x4& trans);

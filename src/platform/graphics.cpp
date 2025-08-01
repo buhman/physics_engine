@@ -49,12 +49,12 @@ namespace graphics {
       = ta_alloc_ctrl::pt_opb::_32x4byte
       | ta_alloc_ctrl::tm_opb::no_list
       | ta_alloc_ctrl::t_opb::_32x4byte
-      | ta_alloc_ctrl::om_opb::no_list
+      | ta_alloc_ctrl::om_opb::_32x4byte
       | ta_alloc_ctrl::o_opb::_32x4byte;
 
   const opb_size opb_size = {
     .opaque = 32 * 4,
-    .opaque_modifier = 0,
+    .opaque_modifier = 32 * 4,
     .translucent = 32 * 4,
     .translucent_modifier = 0,
     .punch_through = 32 * 4

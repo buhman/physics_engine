@@ -78,7 +78,7 @@ namespace demo {
     //lizard_position = {81, 100, 212};
     lizard_velocity = {0, 0, 0};
 
-    if (1 || !emulator_detected) {
+    if (!emulator_detected) {
       emulator_detected_hud_frames = 60 * 30;
       playlist::next();
     } else {
@@ -408,6 +408,20 @@ namespace demo {
 
     draw_hud(writer);
     draw_lizard(writer, trans);
+
+    writer.append<ta_global_parameter::end_of_list>() =
+      ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
+
+    // opaque modifier
+
+    mat4x4 t
+      = trans
+      * translate(lizard_position)
+      * rotate_y(lizard_heading)
+      * scale(vec3(1.0, 1.0, 1.0));
+
+    draw_lizard_mv(writer,
+                   t);
 
     writer.append<ta_global_parameter::end_of_list>() =
       ta_global_parameter::end_of_list(para_control::para_type::end_of_list);

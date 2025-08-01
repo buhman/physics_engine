@@ -10,6 +10,34 @@
 #include "math/geometry.hpp"
 #include "math/float_types.hpp"
 
+static inline void global_polygon_modifier_volume(ta_parameter_writer& writer)
+{
+   uint32_t parameter_control_word = para_control::para_type::polygon_or_modifier_volume
+                                   | para_control::list_type::opaque_modifier_volume
+                                   ;
+
+   uint32_t isp_tsp_instruction_word = isp_tsp_instruction_word::volume_instruction::normal_polygon
+                                     | isp_tsp_instruction_word::culling_mode::no_culling;
+
+  writer.append<ta_global_parameter::modifier_volume>() =
+    ta_global_parameter::modifier_volume(parameter_control_word,
+                                         isp_tsp_instruction_word);
+}
+
+static inline void global_polygon_modifier_volume_last_in_volume(ta_parameter_writer& writer)
+{
+  const uint32_t last_parameter_control_word = para_control::para_type::polygon_or_modifier_volume
+                                             | para_control::list_type::opaque_modifier_volume
+                                             | obj_control::volume::modifier_volume::last_in_volume;
+
+  const uint32_t last_isp_tsp_instruction_word = isp_tsp_instruction_word::volume_instruction::inside_last_polygon
+                                               | isp_tsp_instruction_word::culling_mode::no_culling;
+
+  writer.append<ta_global_parameter::modifier_volume>() =
+    ta_global_parameter::modifier_volume(last_parameter_control_word,
+                                         last_isp_tsp_instruction_word);
+}
+
 static inline void global_polygon_intensity(ta_parameter_writer& writer,
                                             const vec3& color,
                                             uint32_t culling_mode = isp_tsp_instruction_word::culling_mode::no_culling)
