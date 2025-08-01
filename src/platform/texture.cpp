@@ -8,6 +8,7 @@
 #include "holly/ta_fifo_texture_memory_transfer.hpp"
 
 #include "font/ter_u12n.data.h"
+#include "font/ter_u32n.data.h"
 #include "texture/igh25_box_top_32.data.h"
 #include "texture/igh25_box_bottom_32.data.h"
 #include "texture/igh25_box_side_32.data.h"
@@ -38,6 +39,11 @@ namespace texture {
       .start = reinterpret_cast<void *>(&_binary_font_ter_u12n_data_start),
       .size = reinterpret_cast<int>(&_binary_font_ter_u12n_data_size),
       .offset = offset::ter_u12n,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_font_ter_u32n_data_start),
+      .size = reinterpret_cast<int>(&_binary_font_ter_u32n_data_size),
+      .offset = offset::ter_u32n,
     },
     {
       .start = reinterpret_cast<void *>(&_binary_texture_igh25_box_top_32_data_start),

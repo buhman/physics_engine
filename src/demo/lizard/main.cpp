@@ -3,11 +3,14 @@
 
 #include "platform/graphics_primitive.hpp"
 #include "platform/font.hpp"
+#include "platform/emulator_detected.hpp"
 
 #include "demo/lizard/main.hpp"
 #include "demo/lizard/levels.hpp"
 
 #include "texture/igh25_box_top_32.data.h"
+
+#include "xm_player/playlist.hpp"
 
 #include "assert.h"
 
@@ -45,18 +48,42 @@ namespace demo {
     }
   }
 
+  world::platform * find_end_platform(world::level& level)
+  {
+    float end_x = 81;
+    float end_z = 212;
+    for (int i = 0; i < level.platforms_length; i++) {
+      world::platform * p = &level.platforms[i];
+      if (p->position.x == end_x && p->position.z == end_z) {
+        return p;
+      }
+    }
+    return nullptr;
+  }
+
   mat4x4 lizard::init()
   {
-    vx = -pi / 4;
-    vy = -pi / 4;
+    platform_touch_count = 0;
+
+    vx = -pi / 3.5;
+    vy = -pi / 8;
 
     current_level = &demo::igh25_map1_level;
 
     world::table_build(*current_level);
+    end_platform = find_end_platform(*current_level);
 
     lizard_position = {2.5, 1, 2.5};
     //lizard_position = {218.5, 0, 65.5};
+    //lizard_position = {81, 100, 212};
     lizard_velocity = {0, 0, 0};
+
+    if (!emulator_detected) {
+      emulator_detected_hud_frames = 60 * 30;
+      playlist::next();
+    } else {
+      emulator_detected_hud_frames = 0;
+    }
 
     return view_trans;
   }
@@ -73,7 +100,7 @@ namespace demo {
   {
     lizard_rotation *= 0.8;
 
-    lizard_turning_frame += lizard_rotation * 10;
+    lizard_turning_frame += lizard_rotation * 5;
 
     lizard_heading += lizard_rotation;
 
@@ -88,14 +115,21 @@ namespace demo {
     lizard_velocity.y *= 0.99;
     lizard_velocity.z *= 0.8;
 
-    lizard_walking_frame += magnitude(lizard_velocity) * 15;
+    vec2 frame_velocity = vec2(lizard_velocity.x, lizard_velocity.z);
+    lizard_walking_frame += magnitude(frame_velocity) * 5;
 
     world::platform * p = lizard_collide();
     collided = (p != nullptr);
     if (!collided) {
       lizard_velocity.y -= 0.01;
     } else {
-      last_platform = p;
+      if (p->touched == false) {
+        platform_touch_count += 1;
+        last_platform1 = last_platform;
+        last_platform = p;
+      }
+
+      p->touched = true;
       //lizard_position.y -= -lizard_velocity.y;
       float pp = p->position.y + p->scale.y * 0.5;
       //lizard_velocity.y *= 0.1;
@@ -115,7 +149,17 @@ namespace demo {
 
   void lizard::y()
   {
-    //lizard_velocity.y += 0.01;
+    if (last_platform1 == nullptr)
+      init();
+    else {
+      lizard_velocity = {0, 0, 0};
+      lizard_position = last_platform1->position;
+      lizard_position.y += 0.5;
+      if (last_platform->touched == true)
+        platform_touch_count -= 1;
+      last_platform->touched = false;
+      last_platform = last_platform1;
+    }
   }
 
   void lizard::a()
@@ -128,13 +172,6 @@ namespace demo {
 
   void lizard::start()
   {
-    if (last_platform == nullptr)
-      init();
-    else {
-      lizard_velocity = {0, 0, 0};
-      lizard_position = last_platform->position;
-      lizard_position.y += 0.5;
-    }
   }
 
   void lizard::ra()
@@ -201,44 +238,113 @@ namespace demo {
       return nullptr;
   }
 
+  const char * emulator_speech[] = {
+    "This counterfeit Dreamcast failed a",
+    "CORE rasterization test.",
+    "",
+    "Dreamcast emulator behavior is highly",
+    "divergent from genuine Sega Dreamcast",
+    "hardware.",
+    "",
+    "Some emulator authors deliberately",
+    "choose to forgo accuracy, and instead ",
+    "develop a distinct and unrelated",
+    "fantasy-platform."
+  };
+  const int emulator_speech_lines = (sizeof (emulator_speech)) / (sizeof (emulator_speech[0]));
+
   void lizard::draw_hud(ta_parameter_writer& writer)
   {
-    const int title_length = 8;
-    const int title_width_2 = (font::ter_u12n.hori_advance * title_length) >> 1;
     const int framebuffer_width_2 = framebuffer::framebuffer.px_width >> 1;
-    const int x = framebuffer_width_2 - title_width_2;
-    vec3 center_p = vec3(x, 5, 10);
+    const int framebuffer_height_2 = framebuffer::framebuffer.px_height >> 1;
+    vec3 center_p = vec3(0, 5, 10);
 
     font::ter_u12n.global(writer);
-    font::ter_u12n.draw_string(writer, center_p, "platform", 0xffffffff);
+    {
+      const int title_length = 12;
+      const int title_width_2 = (font::ter_u12n.hori_advance * title_length) >> 1;
+      const int x = framebuffer_width_2 - title_width_2;
+      center_p.x = x;
+      font::ter_u12n.draw_string(writer, center_p, "demo: lizard", 0xffffffff);
+    }
+    center_p.y += font::ter_u12n.height;
+    {
+      const int title_length = 46;
+      const int title_width_2 = (font::ter_u12n.hori_advance * title_length) >> 1;
+      const int x = framebuffer_width_2 - title_width_2;
+      center_p.x = x;
+      font::ter_u12n.draw_string(writer, center_p, "objective: find and touch the glowing platform", 0xffffffff);
+    }
 
-    vec3 status_p = vec3(10, 10, 10);
-    /*
-    if (collided)
-      font::ter_u12n.draw_string(writer, status_p, "collide", 0xffffffff);
-    else
-      font::ter_u12n.draw_string(writer, status_p, "air", 0xffffffff);
-    */
-
-    font::ter_u12n.draw_float(writer, status_p, (float)lizard_position.x, 0xffffffff, 10);
-    status_p.y += 12;
-    font::ter_u12n.draw_float(writer, status_p, (float)lizard_position.y, 0xffffffff, 10);
-    status_p.y += 12;
-    font::ter_u12n.draw_float(writer, status_p, (float)lizard_position.z, 0xffffffff, 10);
+    vec3 status_p = vec3(10, framebuffer::framebuffer.px_height - 24, 10);
+    font::ter_u12n.draw_string(writer, status_p, "score:", 0xffffffff);
     //font::ter_u12n.draw_float(writer, status_p, (float)last_drawn_frame, 0xffffffff, 10);
+    status_p.x += font::ter_u12n.hori_advance * 7;
+    font::ter_u12n.draw_int(writer, status_p, (float)platform_touch_count, 0xffffffff, 4);
+
+    const int height_2 = (font::ter_u32n.height * (emulator_speech_lines + 2)) >> 1;
+    const int y = framebuffer_height_2 - height_2;
+    vec3 center_e = vec3(8, y, 10);
+    if (emulator_detected_hud_frames < 60 * 30) {
+      font::ter_u32n.global(writer);;
+      for (int i = 0; i < emulator_speech_lines; i++) {
+        font::ter_u32n.draw_string(writer, center_e, emulator_speech[i], 0xffffffff);
+        font::ter_u32n.draw_string(writer, {center_e.x + 2, center_e.y + 0, center_e.z - 1}, emulator_speech[i], 0x00000000);
+        font::ter_u32n.draw_string(writer, {center_e.x - 2, center_e.y + 0, center_e.z - 1}, emulator_speech[i], 0x00000000);
+        font::ter_u32n.draw_string(writer, {center_e.x + 0, center_e.y + 2, center_e.z - 1}, emulator_speech[i], 0x00000000);
+        font::ter_u32n.draw_string(writer, {center_e.x + 0, center_e.y - 2, center_e.z - 1}, emulator_speech[i], 0x00000000);
+        center_e.y += font::ter_u32n.height;
+      }
+      center_e.y += font::ter_u32n.height;
+      int timeout = 30 - (emulator_detected_hud_frames / 60);
+      font::ter_u32n.draw_int(writer, center_e, timeout, 0xffffffff, 0);
+      emulator_detected_hud_frames += 1;
+      if (emulator_detected_hud_frames >= 60 * 30) {
+        playlist::next();
+      }
+    } else if (end_platform != nullptr && end_platform->touched) {
+      font::ter_u32n.global(writer);
+      const int title_length = 18;
+      const int title_width_2 = (font::ter_u12n.hori_advance * title_length) >> 1;
+      const int x = framebuffer_width_2 - title_width_2;
+      center_e.x = x;
+
+      const char * s = "objective complete";
+      font::ter_u32n.draw_string(writer, center_e, s, 0xffffffff);
+      font::ter_u32n.draw_string(writer, {center_e.x + 2, center_e.y + 0, center_e.z - 1}, s, 0x00000000);
+      font::ter_u32n.draw_string(writer, {center_e.x - 2, center_e.y + 0, center_e.z - 1}, s, 0x00000000);
+      font::ter_u32n.draw_string(writer, {center_e.x + 0, center_e.y + 2, center_e.z - 1}, s, 0x00000000);
+      font::ter_u32n.draw_string(writer, {center_e.x + 0, center_e.y - 2, center_e.z - 1}, s, 0x00000000);
+    }
   }
 
-  void lizard::draw_platform(ta_parameter_writer& writer, const mat4x4& trans, const world::platform& p)
+  void lizard::draw_platform(ta_parameter_writer& writer, const mat4x4& trans, const world::platform * p)
   {
     mat4x4 t
       = trans
-      * translate(p.position)
-      * scale(p.scale);
+      * translate(p->position)
+      * scale(p->scale);
+
+    float intensity_offset;
+    vec3 base_color;
+    if (p == end_platform) {
+      base_color = vec3(0.5, 1, 0.5);
+      intensity_offset = sin(end_platform_tick * 0.1f) * 0.4f + 0.5f;
+      end_platform_tick += 1;
+    } else if (p->touched) {
+      intensity_offset = 0.5;
+      base_color = vec3(1, 1, 1);
+    } else {
+      intensity_offset = 0;
+      base_color = vec3(1, 0.5, 0.5);
+    }
 
     draw_textured_cube(writer,
                        t,
-                       p.scale,
-                       texture::cube_type_1);
+                       p->scale,
+                       texture::cube_type_1,
+                       base_color,
+                       intensity_offset);
   }
 
   void lizard::draw_lizard(ta_parameter_writer& writer, const mat4x4& trans)
@@ -253,7 +359,7 @@ namespace demo {
                    t,
                    vec3(1, 0.5, 0));
     */
-    if (abs(lizard_rotation) > 0.1) {
+    if (abs(lizard_rotation) > 0.01) {
       int frame = ((int)lizard_turning_frame) % lizard_turning_frames_count;
       if (frame < 0)
         frame = lizard_turning_frames_count + frame;
@@ -290,7 +396,7 @@ namespace demo {
     //draw_axis(writer, trans * translate(lizard_position));
 
     for (int i = 0; i < current_level->platforms_length; i++) {
-      draw_platform(writer, trans, current_level->platforms[i]);
+      draw_platform(writer, trans, &current_level->platforms[i]);
     }
 
     writer.append<ta_global_parameter::end_of_list>() =

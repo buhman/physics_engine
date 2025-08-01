@@ -37,6 +37,12 @@ namespace font {
       }
     }
 
+    int draw_int(ta_parameter_writer& writer,
+                 const vec3& p,
+                 int num,
+                 uint32_t base_color,
+                 int length) const;
+
     int draw_float(ta_parameter_writer& writer,
                    const vec3& p,
                    float num,
@@ -51,4 +57,5 @@ namespace font {
   };
 
   extern const face ter_u12n;
+  extern const face ter_u32n;
 }

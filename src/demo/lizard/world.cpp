@@ -79,6 +79,7 @@ namespace demo::world {
       int scale_z = (int)level.platforms[i].scale.z;
       float scale_x_2 = level.platforms[i].scale.x * 0.5;
       float scale_z_2 = level.platforms[i].scale.z * 0.5;
+      level.platforms[i].touched = false;
 
       for (int xo = 0; xo < scale_x; xo++) {
         for (int zo = 0; zo < scale_z; zo++) {

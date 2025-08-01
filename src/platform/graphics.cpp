@@ -13,6 +13,8 @@
 #include "holly/texture_memory_alloc9.hpp"
 #include "holly/ta_fifo_texture_memory_transfer.hpp"
 #include "holly/ta_fifo_polygon_converter.hpp"
+#include "holly/video_output.hpp"
+#include "dve.hpp"
 
 #include "math/float_types.hpp"
 #include "math/transform.hpp"
@@ -22,6 +24,7 @@
 #include "platform/graphics.hpp"
 #include "platform/input.hpp"
 #include "platform/font.hpp"
+#include "platform/emulator_detected.hpp"
 
 #include "demo/ballistics.hpp"
 #include "demo/bridge.hpp"
@@ -95,14 +98,21 @@ namespace graphics {
     }
   }
 
-  /*
-  demo::ballistics _ballistics;
-  demo::bridge _bridge;
-  demo::sailboat _sailboat;
-  demo::collision _collision;
-  */
+  //demo::ballistics _ballistics;
+  //demo::bridge _bridge;
+  //demo::sailboat _sailboat;
+  //demo::collision _collision;
   demo::lizard _lizard;
-  demo::scene * current_scene = &_lizard;
+
+  demo::scene * scenes[] = {
+    &_lizard,
+    //&_bridge,
+    //&_ballistics
+  };
+
+  int current_scene_ix = 0;
+
+  demo::scene * current_scene = scenes[current_scene_ix];
 
   void draw()
   {
@@ -115,12 +125,10 @@ namespace graphics {
   {
     core_init();
     framebuffer::scaler_init();
-
     view_trans = current_scene->init();
-
     // read
-    while (spg_status::vsync(holly.SPG_STATUS));
-    while (!spg_status::vsync(holly.SPG_STATUS));
+    //while (spg_status::vsync(holly.SPG_STATUS));
+    //while (!spg_status::vsync(holly.SPG_STATUS));
 
     system.LMMODE0 = 1; // 32-bit address space
     system.LMMODE1 = 1; // 32-bit address space
@@ -133,11 +141,28 @@ namespace graphics {
                                              720 * 480 * 2,
                                              0xc5f7c5f7);
 
-    framebuffer::spg_set_mode_640x480_vga();
+    //framebuffer::spg_set_mode_640x480_vga();
     //framebuffer::spg_set_mode_720x480_vga();
     //framebuffer::init(720, 480,
-    framebuffer::init(640, 480,
-                      texture_memory_alloc.framebuffer[0].start);
+    uint32_t cable_type = video_output::get_cable_type();
+    if (emulator_detected) {
+      framebuffer::spg_set_mode_640x480_vga();
+      framebuffer::init(640, 480,
+                        texture_memory_alloc.framebuffer[0].start);
+    } else {
+      switch (cable_type) {
+      case pdtra::cable_type::vga:
+        framebuffer::spg_set_mode_640x480_vga();
+        framebuffer::init(640, 480,
+                          texture_memory_alloc.framebuffer[0].start);
+        break;
+      default:
+        framebuffer::spg_set_mode_320x240_ntsc_ni();
+        framebuffer::init(320, 240,
+                          texture_memory_alloc.framebuffer[0].start);
+        break;
+      }
+    }
     core_param_init(texture_memory_alloc.region_array.start,
                     texture_memory_alloc.isp_tsp_parameters.start,
                     texture_memory_alloc.background[0].start,
@@ -165,6 +190,7 @@ namespace graphics {
       uint8_t b;
       uint8_t x;
       uint8_t y;
+      uint8_t start;
     };
     static button_state last[4] = {};
 
@@ -197,7 +223,7 @@ namespace graphics {
 
         if (last[port_ix].a != a && a) current_scene->a();
         if (b) current_scene->b();
-        if (x) current_scene->x();
+        if (last[port_ix].x != x && x) current_scene->x();
         if (y) current_scene->y();
 
         if (ra) current_scene->ra();
@@ -205,16 +231,23 @@ namespace graphics {
         if (da) current_scene->da();
         if (ua) current_scene->ua();
 
-        if (start) current_scene->start();
+        //if (start) current_scene->start();
+
+        current_scene->analog(dl, dr, dx, dy);
+
+        //view_trans = rotate_y(dy) * view_trans;// * rotate_x(dx);
+
+        if (last[port_ix].start != start && start && x) {
+          //current_scene_ix += 1;
+          //current_scene = scenes[current_scene_ix % 3];
+          //view_trans = current_scene->init(emulator);
+        }
 
         last[port_ix].a = a;
         last[port_ix].b = b;
         last[port_ix].x = x;
         last[port_ix].y = y;
-
-        current_scene->analog(dl, dr, dx, dy);
-
-        //view_trans = rotate_y(dy) * view_trans;// * rotate_x(dx);
+        last[port_ix].start = start;
       }
     }
   }

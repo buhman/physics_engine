@@ -25,10 +25,10 @@ namespace demo {
     }
 
     mat4x4 view_trans
-      = translate(vec3(-0.5, 0.5, 0.75))
-      * rotate_x(pi / 4)
-      * rotate_y(pi / 4)
-      * scale(vec3(-1, -1, 1));
+      = translate(vec3(0.5, -0.5, 0.75))
+      * rotate_x(-pi / 4)
+      * rotate_y(-pi / 4)
+      * scale(vec3(1, 1, 1));
 
     return view_trans;
   }

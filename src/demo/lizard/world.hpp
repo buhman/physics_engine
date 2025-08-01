@@ -9,6 +9,7 @@ namespace demo::world {
   struct platform {
     vec3 position;
     vec3 scale;
+    bool touched;
   };
 
   struct level {

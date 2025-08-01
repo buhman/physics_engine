@@ -1,5 +1,6 @@
 FONT_OBJ = \
-	font/ter_u12n.data.o
+	font/ter_u12n.data.o \
+	font/ter_u32n.data.o
 
 TEXTURE_OBJ = \
 	texture/igh25_box_top_32.data.o \
@@ -21,6 +22,7 @@ TEXTURE_OBJ = \
 	texture/turning/frame0006_128.data.o
 DEMO_OBJ = \
 	$(LIB)/holly/core.o \
+	$(LIB)/holly/video_output.o \
 	$(LIB)/holly/region_array.o \
 	$(LIB)/holly/background.o \
 	$(LIB)/holly/ta_fifo_polygon_converter.o \
@@ -37,6 +39,8 @@ DEMO_OBJ = \
 	src/platform/input.o \
 	src/platform/texture.o \
 	src/platform/font.o \
+	src/platform/detect_emulator.o \
+	reference/reference_render.data.o \
 	src/demo/ballistics.o \
 	src/demo/bridge.o \
 	src/demo/sailboat.o \
@@ -48,7 +52,21 @@ DEMO_OBJ = \
 	src/physics/particle_contact.o \
 	src/physics/body.o \
 	src/physics/force_generator.o \
-	src/physics/collide.o
+	src/physics/collide.o \
+	src/xm_player/sound.o \
+	src/xm_player/interpreter.o \
+	src/xm_player/playlist.o \
+	src/xm_player/cover.o \
+	src/xm_player/xm.o \
+	src/xm_player/malloc.o \
+	xm/CloudsAhead.xm.o \
+	xm/CottageFantasy.xm.o \
+	xm/ForestAtTwilight.xm.o \
+	xm/RedBlossom.xm.o \
+	xm/SpringWaltz.xm.o \
+	xm/SummerDreamsDemoTrackv4.xm.o \
+	xm/TheClockOfElery.xm.o \
+	xm/TheMountainsOfElmindeer.xm.o
 
 demo.elf: LDSCRIPT = $(LIB)/main.lds
 demo.elf: $(START_OBJ) $(DEMO_OBJ) $(FONT_OBJ) $(TEXTURE_OBJ) $(LIBGCC)
@@ -67,3 +85,6 @@ texture/turning/%.data: texture/turning/%.png
 
 font/ter_u12n.data:
 	$(LIB)/tools/ttf_bitmap2 20 7f 128 64 /usr/share/fonts/terminus/ter-u12n.otb $@ > /dev/null
+
+font/ter_u32n.data:
+	$(LIB)/tools/ttf_bitmap2 20 7f 256 256 /usr/share/fonts/terminus/ter-u32n.otb $@ > /dev/null

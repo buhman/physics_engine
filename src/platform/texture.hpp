@@ -3,7 +3,8 @@
 namespace texture {
   namespace offset {
     constexpr int ter_u12n = 0;
-    constexpr int igh25_box_top_32         = ter_u12n + 4096;
+    constexpr int ter_u32n = ter_u12n + 4096;
+    constexpr int igh25_box_top_32         = ter_u32n + 32768;
     constexpr int igh25_box_bottom_32      = igh25_box_top_32 + 2048;
     constexpr int igh25_box_side_32        = igh25_box_bottom_32 + 2048;
 

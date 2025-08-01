@@ -107,6 +107,36 @@ namespace font {
     return length >= offset ? length : offset;
   }
 
+  static inline int format_int(char * s, int num)
+  {
+    int offset = 0;
+    bool negative = num < 0;
+    if (negative) {
+      s[offset++] = '-';
+      num = -num;
+    }
+    int whole = num;
+    offset += unparse_base10_unsigned(&s[offset], whole, 0, 0);
+    return offset;
+  }
+
+  int face::draw_int(ta_parameter_writer& writer,
+                     const vec3& p,
+                     int num,
+                     uint32_t base_color,
+                     int length) const
+  {
+    char s[20];
+    int offset = format_int(s, num);
+    s[offset] = 0;
+    float x = p.x;
+    if (offset < length) {
+      x += hori_advance * (length - offset);
+    }
+    draw_string(writer, {x, p.y, p.z}, s, base_color);
+    return length >= offset ? length : offset;
+  }
+
   void face::draw_mat4(ta_parameter_writer& writer,
                        const vec3& p,
                        const mat4x4& mat,
@@ -138,5 +168,17 @@ namespace font {
     .width = 6,
     .height = 12,
     .row_stride = 21,
+  };
+
+  const face ter_u32n = {
+    .texture_size = tsp_instruction_word::texture_u_size::from_int(256)
+                  | tsp_instruction_word::texture_v_size::from_int(256),
+    .texture_offset = texture::offset::ter_u32n,
+    .texture_width = 256,
+    .texture_height = 256,
+    .hori_advance = 16,
+    .width = 16,
+    .height = 32,
+    .row_stride = 16,
   };
 };

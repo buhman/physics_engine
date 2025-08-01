@@ -8,7 +8,7 @@ static inline float _intensity(const mat4x4& trans, const vec3& normal)
 
   vec3 n = normal_multiply(trans, normal);
   float n_dot_l = dot(n, light_vec);
-  float intensity = 0.5f;
+  float intensity = 0.2f;
   if (n_dot_l > 0)
     intensity += 0.5f * n_dot_l * (inverse_length(n) * inverse_length(light_vec));
   return intensity;
@@ -265,7 +265,9 @@ void draw_halfspace(ta_parameter_writer& writer,
 void draw_textured_cube(ta_parameter_writer& writer,
                         const mat4x4& trans,
                         const vec3& scale,
-                        const texture::cube_texture_offsets& offsets)
+                        const texture::cube_texture_offsets& offsets,
+                        const vec3& base_color,
+                        float intensity_offset)
 {
   static const vec3 position[] = {
     {-0.5, -0.5,  0.5},
@@ -323,7 +325,7 @@ void draw_textured_cube(ta_parameter_writer& writer,
   }
 
   int texture_uv_size
-    = tsp_instruction_word::texture_shading_instruction::decal
+    = tsp_instruction_word::texture_shading_instruction::modulate
     | tsp_instruction_word::src_alpha_instr::one
     | tsp_instruction_word::dst_alpha_instr::zero
     | tsp_instruction_word::texture_u_size::from_int(32)
@@ -332,7 +334,7 @@ void draw_textured_cube(ta_parameter_writer& writer,
   int pixel_format
     = texture_control_word::pixel_format::_565;
 
-  const vec4 color = {0, 0, 0, 0};
+  vec4 color = {base_color.x, base_color.y, base_color.z, 1};
 
   global_polygon_textured_intensity(writer,
                                     color,
@@ -367,7 +369,7 @@ void draw_textured_cube(ta_parameter_writer& writer,
     const vec2& ct = texture[1] * uv_scale[i];
     const vec2& dt = texture[2] * uv_scale[i];
 
-    const float base_intensity = _intensity(trans, normal[i]);
+    const float base_intensity = _intensity(trans, normal[i]) + intensity_offset;
 
     quad_type_7_maybe_clip(writer,
                            ap, at,
