@@ -17,7 +17,10 @@ namespace demo {
     float lizard_walking_frame;
     float lizard_turning_frame;
     int platform_touch_count;
+    int y_press_count;
     int end_platform_tick;
+    int total_tick;
+    bool button_press;
 
     int last_cover_texture_offset;
     float cover_ix_transition;

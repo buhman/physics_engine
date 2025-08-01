@@ -10,6 +10,9 @@
 
 #include "texture/igh25_box_top_32.data.h"
 
+#include "sh7091/sh7091.hpp"
+#include "sh7091/sh7091_bits.hpp"
+
 #include "xm_player/playlist.hpp"
 
 #include "assert.h"
@@ -63,7 +66,10 @@ namespace demo {
 
   mat4x4 lizard::init()
   {
+    button_press = false;
+    y_press_count = 0;
     platform_touch_count = 0;
+    total_tick = 0;
 
     vx = -pi / 3.5;
     vy = -pi / 8;
@@ -98,6 +104,10 @@ namespace demo {
 
   void lizard::update()
   {
+    if (end_platform->touched) {
+      sh7091.TMU.TSTR &= (~tmu::tstr::str1::counter_start) & 0xff; // stop TCNT1
+    }
+
     lizard_rotation *= 0.8;
 
     lizard_turning_frame += lizard_rotation * 5;
@@ -149,6 +159,7 @@ namespace demo {
 
   void lizard::y()
   {
+    y_press_count += 1;
     lizard_velocity = {0, 0, 0};
     if (last_platform1 == nullptr) {
       lizard_position = {2.5, 1, 2.5};
@@ -164,6 +175,18 @@ namespace demo {
 
   void lizard::a()
   {
+    if (!button_press) {
+      button_press = true;
+
+      sh7091.TMU.TSTR &= (~tmu::tstr::str1::counter_start) & 0xff; // stop TCNT1
+      sh7091.TMU.TOCR = tmu::tocr::tcoe::tclk_is_external_clock_or_input_capture;
+      sh7091.TMU.TCR1 = tmu::tcr1::tpsc::p_phi_1024; // 1024 / 50MHz = 20.48 μs
+      sh7091.TMU.TCOR1 = 0xffff'ffff;
+      sh7091.TMU.TCNT1 = 0xffff'ffff;
+      sh7091.TMU.TSTR |= tmu::tstr::str1::counter_start;
+
+      total_tick = 0xffff'ffff;
+    }
     //lizard_velocity.y -= 0.01;
     if (collided) {
       lizard_velocity.y = 30;
@@ -280,7 +303,17 @@ namespace demo {
     font::ter_u12n.draw_string(writer, status_p, "score:", 0xffffffff);
     //font::ter_u12n.draw_float(writer, status_p, (float)last_drawn_frame, 0xffffffff, 10);
     status_p.x += font::ter_u12n.hori_advance * 7;
-    font::ter_u12n.draw_int(writer, status_p, (float)platform_touch_count, 0xffffffff, 4);
+    font::ter_u12n.draw_int(writer, status_p, platform_touch_count, 0xffffffff, 4);
+
+    vec3 status_q = vec3(framebuffer::framebuffer.px_width - font::ter_u12n.hori_advance * 15, framebuffer::framebuffer.px_height - 24, 10);
+    font::ter_u12n.draw_string(writer, status_q, "y presses:", 0xffffffff);
+    status_q.x += font::ter_u12n.hori_advance * 11;
+    font::ter_u12n.draw_int(writer, status_q, y_press_count, 0xffffffff, 0);
+
+    vec3 status_r = vec3(framebuffer::framebuffer.px_width - font::ter_u12n.hori_advance * 15, framebuffer::framebuffer.px_height - (24 + font::ter_u12n.height), 10);
+    font::ter_u12n.draw_string(writer, status_r, "time:", 0xffffffff);
+    float time = (float)(0xffffffff - sh7091.TMU.TCNT1) * (0.020480f / 1000.f);
+    font::ter_u12n.draw_float(writer, status_r, time, 0xffffffff, 12);
 
     const int height_2 = (font::ter_u32n.height * (emulator_speech_lines + 2)) >> 1;
     const int y = framebuffer_height_2 - height_2;

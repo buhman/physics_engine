@@ -224,7 +224,7 @@ namespace graphics {
         if (last[port_ix].a != a && a) current_scene->a();
         if (b) current_scene->b();
         if (last[port_ix].x != x && x) current_scene->x();
-        if (y) current_scene->y();
+        if (last[port_ix].y != y && y) current_scene->y();
 
         if (ra) current_scene->ra();
         if (la) current_scene->la();
