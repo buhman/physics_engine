@@ -13,6 +13,8 @@
 #include "xm/SpringWaltz.xm.h"
 #include "xm/TheMountainsOfElmindeer.xm.h"
 
+#include "platform/texture.hpp"
+
 namespace playlist {
 
   struct state state = {
@@ -25,43 +27,43 @@ namespace playlist {
       .artist = "Shiroiii",
       .title = "Clouds Ahead",
       .start = (int)&_binary_xm_CloudsAhead_xm_start,
-      .cover_ix = cover::thebeach,
+      .cover_ix = texture::offset::thebeach,
     },
     {
       .artist = "Shiroiii",
       .title = "Cottage Fantasy",
       .start = (int)&_binary_xm_CottageFantasy_xm_start,
-      .cover_ix = cover::mossycottage,
+      .cover_ix = texture::offset::mossycottage,
     },
     {
       .artist = "Shiroiii",
       .title = "Red Blossom",
       .start = (int)&_binary_xm_RedBlossom_xm_start,
-      .cover_ix = cover::redtree,
+      .cover_ix = texture::offset::redtree,
     },
     {
       .artist = "Shiroiii",
       .title = "The Clock Of Elery",
       .start = (int)&_binary_xm_TheClockOfElery_xm_start,
-      .cover_ix = cover::clocks,
+      .cover_ix = texture::offset::clocks,
     },
     {
       .artist = "Shiroiii",
       .title = "Forest At Twilight",
       .start = (int)&_binary_xm_ForestAtTwilight_xm_start,
-      .cover_ix = cover::silvertrees,
+      .cover_ix = texture::offset::silvertrees,
     },
     {
       .artist = "Shiroiii",
       .title = "Spring Waltz",
       .start = (int)&_binary_xm_SpringWaltz_xm_start,
-      .cover_ix = cover::tree,
+      .cover_ix = texture::offset::tree,
     },
     {
       .artist = "Shiroiii",
       .title = "Mountains of Elmindeer",
       .start = (int)&_binary_xm_TheMountainsOfElmindeer_xm_start,
-      .cover_ix = cover::mountain,
+      .cover_ix = texture::offset::mountain,
     },
   };
 
@@ -69,7 +71,7 @@ namespace playlist {
 
   bool next(bool stop_sound)
   {
-    if (state.loops < 0 || state.loops >= 2) {
+    if (state.loops < 0 || state.loops >= 3) {
       state.playlist_ix += 1;
       state.loops = 0;
 

@@ -66,7 +66,14 @@ DEMO_OBJ = \
 	xm/SpringWaltz.xm.o \
 	xm/SummerDreamsDemoTrackv4.xm.o \
 	xm/TheClockOfElery.xm.o \
-	xm/TheMountainsOfElmindeer.xm.o
+	xm/TheMountainsOfElmindeer.xm.o \
+	cover/clocks.data.o \
+	cover/mossycottage.data.o \
+	cover/mountain.data.o \
+	cover/thebeach.data.o \
+	cover/tree.data.o \
+	cover/redtree.data.o \
+	cover/silvertrees.data.o
 
 demo.elf: LDSCRIPT = $(LIB)/main.lds
 demo.elf: $(START_OBJ) $(DEMO_OBJ) $(FONT_OBJ) $(TEXTURE_OBJ) $(LIBGCC)

@@ -26,6 +26,15 @@
 #include "texture/turning/frame0004_128.data.h"
 #include "texture/turning/frame0005_128.data.h"
 #include "texture/turning/frame0006_128.data.h"
+#include "cover/clocks.data.h"
+#include "cover/mossycottage.data.h"
+#include "cover/mountain.data.h"
+#include "cover/thebeach.data.h"
+#include "cover/tree.data.h"
+#include "cover/redtree.data.h"
+#include "cover/silvertrees.data.h"
+
+#include "assert.h"
 
 namespace texture {
   struct entry {
@@ -130,6 +139,41 @@ namespace texture {
       .size = reinterpret_cast<int>(&_binary_texture_turning_frame0006_128_data_size),
       .offset = offset::turning_frame0006,
     },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_clocks_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_clocks_data_size),
+      .offset = offset::clocks,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_mossycottage_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_mossycottage_data_size),
+      .offset = offset::mossycottage,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_mountain_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_mountain_data_size),
+      .offset = offset::mountain,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_thebeach_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_thebeach_data_size),
+      .offset = offset::thebeach,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_tree_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_tree_data_size),
+      .offset = offset::tree,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_redtree_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_redtree_data_size),
+      .offset = offset::redtree,
+    },
+    {
+      .start = reinterpret_cast<void *>(&_binary_cover_silvertrees_data_start),
+      .size = reinterpret_cast<int>(&_binary_cover_silvertrees_data_size),
+      .offset = offset::silvertrees,
+    },
   };
 
   const int textures_length = (sizeof (textures)) / (sizeof (textures[0]));
@@ -156,6 +200,7 @@ namespace texture {
       int size = textures[i].size;
 
       ta_fifo_texture_memory_transfer::copy(dst, src, size);
+      assert((int)offset + size < 8 * 1024 * 1024);
     }
 
     transfer_palettes();

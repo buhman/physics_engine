@@ -380,6 +380,124 @@ void draw_textured_cube(ta_parameter_writer& writer,
   }
 }
 
+void draw_textured_cube2(ta_parameter_writer& writer,
+                         const mat4x4& trans,
+                         int texture_offset1,
+                         int texture_offset2,
+                         float transition)
+{
+  static const vec3 position[] = {
+    {-0.5, -0.5,  0.5},
+    {-0.5,  0.5,  0.5},
+    {-0.5, -0.5, -0.5},
+    {-0.5,  0.5, -0.5},
+    { 0.5, -0.5,  0.5},
+    { 0.5,  0.5,  0.5},
+    { 0.5, -0.5, -0.5},
+    { 0.5,  0.5, -0.5},
+  };
+  static const vec2 texture[] = {
+    {0.0, 0.0},
+    {1.0, 0.0},
+    {1.0, 1.0},
+    {0.0, 1.0},
+  };
+  const int position_length = (sizeof (position)) / (sizeof (position[0]));
+
+  struct quad {
+    int a, b, c, d;
+  };
+
+  static const quad quads[] = {
+    {0, 1, 3, 2}, // front   (z, y)
+    {2, 3, 7, 6}, // left    (x, y)
+    {6, 7, 5, 4}, // rear    (z, y)
+    {4, 5, 1, 0}, // right   (x, y)
+    //{2, 6, 4, 0}, // bottom  (x, z)
+    //{7, 3, 1, 5}  // top     (x, z)
+  };
+
+  const int quads_length = (sizeof (quads)) / (sizeof (quads[0]));
+
+  vec3 position_cache[position_length];
+  for (int i = 0; i < position_length; i++) {
+    position_cache[i] = trans * position[i];
+  }
+
+  int texture_uv_size
+    = tsp_instruction_word::texture_shading_instruction::modulate_alpha
+    | tsp_instruction_word::src_alpha_instr::src_alpha
+    | tsp_instruction_word::dst_alpha_instr::inverse_src_alpha
+    | tsp_instruction_word::use_alpha
+    | tsp_instruction_word::texture_u_size::from_int(128)
+    | tsp_instruction_word::texture_v_size::from_int(128);
+
+  int pixel_format
+    = texture_control_word::pixel_format::_565;
+
+  const vec2 uv_scale = {72.0f / 128.0f, 72.0f / 128.0f};
+
+  for (int i = 0; i < quads_length; i++) {
+    const vec3& ap = position_cache[quads[i].a];
+    const vec3& bp = position_cache[quads[i].b];
+    const vec3& cp = position_cache[quads[i].c];
+    const vec3& dp = position_cache[quads[i].d];
+
+    bool flip = (i < 4) && (i % 2 == 0);
+
+    vec2 at;
+    vec2 bt;
+    vec2 ct;
+    vec2 dt;
+
+    if (flip) {
+      at = vec2(1.0 - texture[3].x, texture[3].y) * uv_scale;
+      bt = vec2(1.0 - texture[0].x, texture[0].y) * uv_scale;
+      ct = vec2(1.0 - texture[1].x, texture[1].y) * uv_scale;
+      dt = vec2(1.0 - texture[2].x, texture[2].y) * uv_scale;
+    } else {
+      at = texture[3] * uv_scale;
+      bt = texture[0] * uv_scale;
+      ct = texture[1] * uv_scale;
+      dt = texture[2] * uv_scale;
+    }
+
+    const float base_intensity = 0.4f;
+
+    vec4 color1 = {1, 1, 1, 1.0f - transition};
+
+    global_polygon_textured_intensity(writer,
+                                      color1,
+                                      para_control::list_type::translucent,
+                                      texture_offset1,
+                                      texture_uv_size,
+                                      pixel_format);
+
+    quad_type_7_maybe_clip(writer,
+                           ap, at,
+                           bp, bt,
+                           cp, ct,
+                           dp, dt,
+                           base_intensity);
+
+    vec4 color2 = {1, 1, 1, transition};
+
+    global_polygon_textured_intensity(writer,
+                                      color2,
+                                      para_control::list_type::translucent,
+                                      texture_offset2,
+                                      texture_uv_size,
+                                      pixel_format);
+
+    quad_type_7_maybe_clip(writer,
+                           ap, at,
+                           bp, bt,
+                           cp, ct,
+                           dp, dt,
+                           base_intensity);
+  }
+}
+
 constexpr inline float pow(float x, int n)
 {
   for (int i = 0; i < n; i++)

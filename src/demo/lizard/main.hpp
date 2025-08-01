@@ -19,6 +19,9 @@ namespace demo {
     int platform_touch_count;
     int end_platform_tick;
 
+    int last_cover_texture_offset;
+    float cover_ix_transition;
+
     int emulator_detected_hud_frames;
     bool collided;
 
@@ -50,6 +53,7 @@ namespace demo {
     void draw_hud(ta_parameter_writer& writer);
     void draw_platform(ta_parameter_writer& writer, const mat4x4& trans, const world::platform * p);
     void draw_lizard(ta_parameter_writer& writer, const mat4x4& trans);
+    void draw_cover(ta_parameter_writer& writer, const mat4x4& trans);
     void draw(ta_parameter_writer& writer, const mat4x4& trans) override;
   };
 }

@@ -78,7 +78,7 @@ namespace demo {
     //lizard_position = {81, 100, 212};
     lizard_velocity = {0, 0, 0};
 
-    if (!emulator_detected) {
+    if (1 || !emulator_detected) {
       emulator_detected_hud_frames = 60 * 30;
       playlist::next();
     } else {
@@ -149,10 +149,10 @@ namespace demo {
 
   void lizard::y()
   {
-    if (last_platform1 == nullptr)
-      init();
-    else {
-      lizard_velocity = {0, 0, 0};
+    lizard_velocity = {0, 0, 0};
+    if (last_platform1 == nullptr) {
+      lizard_position = {2.5, 1, 2.5};
+    } else {
       lizard_position = last_platform1->position;
       lizard_position.y += 0.5;
       if (last_platform->touched == true)
@@ -265,9 +265,9 @@ namespace demo {
       const int title_width_2 = (font::ter_u12n.hori_advance * title_length) >> 1;
       const int x = framebuffer_width_2 - title_width_2;
       center_p.x = x;
-      font::ter_u12n.draw_string(writer, center_p, "demo: lizard", 0xffffffff);
+      //font::ter_u12n.draw_string(writer, center_p, "demo: lizard", 0xffffffff);
     }
-    center_p.y += font::ter_u12n.height;
+    //center_p.y += font::ter_u12n.height;
     {
       const int title_length = 46;
       const int title_width_2 = (font::ter_u12n.hori_advance * title_length) >> 1;
@@ -380,6 +380,27 @@ namespace demo {
     }
   }
 
+  void lizard::draw_cover(ta_parameter_writer& writer, const mat4x4& trans)
+  {
+    mat4x4 t
+      = trans
+      * translate(lizard_position)
+      * scale(1000.f);
+
+    int texture_offset = playlist::playlist[playlist::state.playlist_ix].cover_ix;
+    if (cover_ix_transition >= 1.0) {
+      if (texture_offset != last_cover_texture_offset) {
+        cover_ix_transition = 0.0;
+      }
+    } else {
+      cover_ix_transition += 0.001f;
+      if (cover_ix_transition >= 1.0) {
+        last_cover_texture_offset = texture_offset;
+      }
+    }
+    draw_textured_cube2(writer, t, last_cover_texture_offset, texture_offset, cover_ix_transition);
+  }
+
   void lizard::draw(ta_parameter_writer& writer, const mat4x4& _)
   {
     // punch through
@@ -387,6 +408,13 @@ namespace demo {
 
     draw_hud(writer);
     draw_lizard(writer, trans);
+
+    writer.append<ta_global_parameter::end_of_list>() =
+      ta_global_parameter::end_of_list(para_control::para_type::end_of_list);
+
+    // translucent
+
+    draw_cover(writer, trans);
 
     writer.append<ta_global_parameter::end_of_list>() =
       ta_global_parameter::end_of_list(para_control::para_type::end_of_list);

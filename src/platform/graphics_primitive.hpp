@@ -87,6 +87,12 @@ void draw_textured_cube(ta_parameter_writer& writer,
                         const vec3& base_color,
                         float intensity_offset);
 
+void draw_textured_cube2(ta_parameter_writer& writer,
+                         const mat4x4& trans,
+                         int texture_offset1,
+                         int texture_offset2,
+                         float transition);
+
 void draw_icosphere(ta_parameter_writer& writer,
                     const mat4x4& trans,
                     const vec3& color);

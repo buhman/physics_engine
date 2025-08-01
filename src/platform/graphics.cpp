@@ -48,14 +48,14 @@ namespace graphics {
   constexpr uint32_t ta_alloc
       = ta_alloc_ctrl::pt_opb::_32x4byte
       | ta_alloc_ctrl::tm_opb::no_list
-      | ta_alloc_ctrl::t_opb::no_list
+      | ta_alloc_ctrl::t_opb::_32x4byte
       | ta_alloc_ctrl::om_opb::no_list
       | ta_alloc_ctrl::o_opb::_32x4byte;
 
   const opb_size opb_size = {
     .opaque = 32 * 4,
     .opaque_modifier = 0,
-    .translucent = 0,
+    .translucent = 32 * 4,
     .translucent_modifier = 0,
     .punch_through = 32 * 4
   };
@@ -173,7 +173,7 @@ namespace graphics {
     holly.SOFTRESET = 0;
 
     background_parameter2(texture_memory_alloc.background[0].start,
-                          0x110012);
+                          0xffffff);
 
     region_array_multipass(framebuffer::framebuffer.tile_width(),
                            framebuffer::framebuffer.tile_height(),

@@ -23,6 +23,14 @@ namespace texture {
     constexpr int turning_frame0004        = turning_frame0003 + 8192;
     constexpr int turning_frame0005        = turning_frame0004 + 8192;
     constexpr int turning_frame0006        = turning_frame0005 + 8192;
+
+    constexpr int clocks = turning_frame0006 + 8192;
+    constexpr int mossycottage = clocks + 32768;
+    constexpr int mountain = mossycottage + 32768;
+    constexpr int thebeach = mountain + 32768;
+    constexpr int tree = thebeach + 32768;
+    constexpr int redtree = tree + 32768;
+    constexpr int silvertrees = redtree + 32768;
   }
 
   struct cube_texture_offsets {
